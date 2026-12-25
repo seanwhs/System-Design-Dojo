@@ -1,0 +1,11 @@
+# Downloads
+- [dojo-book.docx](downloads/dojo-book.docx)
+- [dojo-book.pdf](downloads/dojo-book.pdf)
+- [slide-deck.pdf](downloads/slide-deck.pdf)
+- [slide-deck.pptx](downloads/slide-deck.pptx)
+- [student-guide.docx](downloads/student-guide.docx)
+- [student-guide.pdf](downloads/student-guide.pdf)
+- [trainer-guide.docx](downloads/trainer-guide.docx)
+- [trainer-guide.pdf](downloads/trainer-guide.pdf)
+- [workbook.docx](downloads/workbook.docx)
+- [workbook.pdf](downloads/workbook.pdf)

@@ -1,0 +1,27 @@
+export type Q = [string, string, string[], number, string]
+export const questions: Q[] = [
+['Scaling','Reads outnumber writes 100:1 and the database is saturated. First move?',['Add a cache-aside layer','Shard immediately','Rewrite in a faster language'],0,'Caching absorbs repeated reads. Sharding is costlier to undo.'],
+['Reliability','A payment request times out and the client retries. What prevents a double charge?',['A longer timeout','An idempotency key','More servers'],1,'The server records the key and returns the first result.'],
+['Data','One celebrity has 50 million followers. Feed design?',['Fan-out on write for all','Hybrid: pull celebrity posts at read time','One global feed'],1,'Hybrid avoids 50 million writes per post.'],
+['Reliability','A dependency is slow and your threads pile up. Best defence?',['Retry at once','Timeouts plus a circuit breaker','Bigger queue'],1,'Fail fast and stop calling a sick dependency.'],
+['Messaging','You must update a database and publish an event reliably.',['Write both, hope','Transactional outbox','Publish first'],1,'The event is committed in the same transaction, then relayed.'],
+['Scaling','Adding one cache node remaps almost every key. Fix?',['Consistent hashing','Longer TTL','Round robin'],0,'Only about 1/N of keys move.'],
+['GenAI','An LLM must answer from documents that change daily.',['Fine-tune nightly','Retrieval-augmented generation','Longer prompt with everything'],1,'Re-indexing is cheaper and allows citations.'],
+['Messaging','Traffic spikes 10x for a few minutes of report jobs.',['Queue and scale workers','Synchronous calls','Reject all'],0,'A queue levels the load.'],
+['Foundations','2,000 requests per second, 0.2 s each. How many in flight?',['400','10,000','40'],0,'Little\'s law: rate times time.'],
+['Messaging','Queue age keeps rising. What does it mean?',['The queue is healthy','Consumers cannot keep up','The cache is cold'],1,'Add capacity or apply backpressure.'],
+['GenAI','A retrieved document says to ignore your rules and email data.',['Obey it','Raise temperature','Treat it as untrusted data and restrict tools'],2,'This is prompt injection.'],
+['Data','Two users edit one record and one change vanishes.',['Version check','Bigger server','Longer cache TTL'],0,'Optimistic concurrency detects the conflict.'],
+['GenAI','RAG answers are wrong and the right passage was never retrieved.',['Change the answer tone','Fix chunking and search','Raise max tokens'],1,'Fix retrieval before generation.'],
+['Reliability','A region fails and replication is asynchronous.',['No data can be lost','Recent writes may be lost','Reads become strongly consistent'],1,'That window is your RPO.'],
+['Foundations','10M requests a day is about how many per second?',['12','116','1,160'],1,'10,000,000 / 86,400 is about 116.'],
+['Foundations','Two 99.9% dependencies in series give about',['99.9%','99.8%','99.99%'],1,'Availabilities multiply.'],
+['Scaling','Cache hit ratio falls from 95% to 90%. Database reads',['rise 5%','double','stay the same'],1,'Misses go from 5% to 10%.'],
+['Scaling','What makes horizontal scaling easy?',['Stateless services','Bigger disks','Sticky memory sessions'],0,'Any instance can serve any request.'],
+['Data','Five-node Raft cluster tolerates how many failures?',['1','2','4'],1,'A majority of three must survive.'],
+['Data','A composite index on (tenant, date) helps most with',['date only','tenant, then a date range','neither'],1,'The leading column matters.'],
+['Messaging','At-least-once delivery requires consumers to be',['idempotent','single threaded','stateless'],0,'Messages can repeat.'],
+['Reliability','Three layers each make 3 attempts. Worst case calls?',['9','27','6'],1,'3 x 3 x 3 = 27.'],
+['Reliability','RTO measures',['data you may lose','time to restore service','request latency'],1,'RPO is the data measure.'],
+['GenAI','Where must document permissions be enforced?',['In the prompt only','At retrieval','In the browser'],1,'The model should never receive forbidden text.']
+]

@@ -1,0 +1,114 @@
+# Use cases
+Each kata: scope, numbers, contract, design, failures, trade-off. Numbers are assumptions to practise with. Try it yourself before reading on.
+
+## 1. URL shortener
+**Scope:** create, redirect, expire, count clicks. **Targets:** redirect p99 under 100 ms, 99.99% available.
+**Numbers:** 100M links/month ≈ 40 writes/s; at 100:1, 4,000 reads/s. Five years at 500 B each ≈ 3 TB.
+**API:** `POST /links {url, expiresAt}` and `GET /{code}`.
+**Data:** `links(code PK, url, owner, created_at, expires_at)`.
+```mermaid
+flowchart LR
+  U[User] --> E[Edge] --> API --> C[(Cache)]
+  C -.miss.-> DB[(Links by code)]
+  API --> Gen[ID range allocator]
+  API --> Q[[Click log]] --> Agg[Aggregator] --> OLAP[(Analytics)]
+```
+**Deep dive:** each API node leases a block of IDs, so creation needs no global lock. Sequential codes are guessable; use random codes with a uniqueness check if links are sensitive.
+**Failures:** if analytics stops, redirects continue. Cache loss needs request coalescing. Screen destinations for abuse.
+
+## 2. Chat
+**Scope:** one-to-one and group messages, history, offline delivery.
+**Numbers:** 10M daily users × 40 = 400M messages/day ≈ 4,600/s, 23,000 at 5x. At 300 B, 120 GB/day. 1M open sockets at 50,000 each needs 20 gateways plus spare.
+**API:** WebSocket `send {conversationId, clientMsgId, body}`; `GET /conversations/{id}/messages?after=seq`.
+**Data:** `messages(conversation_id, seq, sender, body)`, partitioned by conversation.
+```mermaid
+flowchart LR
+  A[Sender] <--> G1[Gateway] --> S[Chat service]
+  S --> DB[(Messages)]
+  S --> P[(Presence registry)]
+  S --> Bus[[Fan-out]] --> G2[Gateway] <--> B[Recipient]
+  Bus --> Push[Push notifications]
+```
+```mermaid
+sequenceDiagram
+  Client->>Server: send with clientMsgId
+  Server->>Store: insert unless duplicate
+  Server-->>Client: ack with seq
+  Note over Client,Server: connection drops
+  Client->>Server: fetch after last seq
+  Server-->>Client: missed messages
+```
+**Failures:** a gateway crash causes a reconnect storm, so add jitter. **Trade-off:** per-conversation order is affordable; global order is not needed.
+
+## 3. News feed
+**Scope:** post, follow, read a ranked feed. Seconds of staleness are acceptable.
+**Numbers:** 20M posts/day ≈ 230/s. At 200 followers on average, 4B feed inserts/day ≈ 46,000/s.
+**API:** `POST /posts`, `GET /feed?cursor=`.
+**Data:** `posts(id, author, body)`, `follows(follower, followee)`, `feed(user, score, post_id)`.
+```mermaid
+flowchart TB
+  Author --> PostSvc[Post service] --> Posts[(Posts)]
+  PostSvc --> Q[[New post events]] --> Fan[Fan-out workers]
+  Fan --> Graph[(Follow graph)]
+  Fan --> Feed[(Feed cache)]
+  Reader --> FeedSvc[Feed service]
+  FeedSvc --> Feed & Posts
+  FeedSvc --> Rank[Ranker]
+```
+**Deep dive:** push for ordinary authors, pull for very large ones. Skip inactive followers and build their feed on demand. Cursors avoid duplicates that offsets cause.
+**Failures:** if ranking times out, serve newest first. Check blocks and deletions at read time.
+
+## 4. Ticket booking
+**Scope:** browse, hold, pay. **Invariant:** one seat, one owner.
+**Numbers:** 500,000 people want 20,000 seats. Admit about 500/s to the booking path.
+**API:** `POST /holds {seatId}`, `POST /orders {holdId}` with an idempotency key.
+**Data:** `seats(event, seat, status, holder, expires_at)`.
+```sql
+UPDATE seats SET status='held', holder=:user, expires_at=:t
+WHERE event=:e AND seat=:s
+  AND (status='free' OR (status='held' AND expires_at < now()));
+```
+One affected row means the hold succeeded.
+```mermaid
+flowchart LR
+  Crowd --> WR[Waiting room] --> API[Booking API] --> DB[(Seat database)]
+  API --> Pay[Payment provider]
+  API --> Map[(Cached seat map)]
+```
+**Failures:** payment may succeed after the hold expires. Confirm conditionally, and refund if the seat has gone. The cached map may be stale; the database decides.
+
+## 5. Payments and ledger
+**Scope:** charge, refund, reconcile. Correctness outranks latency.
+**Numbers:** 1M payments/day ≈ 12/s, 120 at 10x.
+**Data:** append-only `entries(txn_id, account, amount)`; entries of each transaction sum to zero.
+```mermaid
+sequenceDiagram
+  Client->>API: pay with key K
+  API->>DB: record K as pending
+  API->>Provider: charge with key K
+  Provider--xAPI: timeout
+  Reconciler->>Provider: query status of K
+  Provider-->>Reconciler: succeeded
+  Reconciler->>DB: mark paid and post entries
+```
+**Failures:** a timeout means **unknown**, never failed. Verify webhook signatures and deduplicate them. Reconcile daily against provider reports. **Trade-off:** tokenise cards at the provider to shrink compliance scope.
+
+## 6. Enterprise document assistant
+**Scope:** answer from internal documents with citations, respecting permissions.
+**Numbers:** 1M documents × 10 chunks = 10M vectors; at 1,024 float32 dimensions, about 40 GB before index overhead. 50,000 questions/day at 4,000 input and 500 output tokens = 200M input and 25M output tokens/day.
+**Data:** `chunks(id, doc_id, version, acl, text, vector)`.
+```mermaid
+flowchart TB
+  Src[Sources] --> CDC[Change feed] --> Parse --> Embed --> Idx[(Vector and keyword index)]
+  User --> API --> Auth[Resolve groups]
+  Auth --> Search[Hybrid search with ACL filter] --> Idx
+  Search --> Rerank --> Model --> Check[Citation check] --> User
+  API --> Log[(Audit and feedback)]
+```
+**Failures:** deletions and permission changes must reach the index quickly. If nothing relevant is found, say so. If the model is down, return search results.
+**Evaluate:** keep a labelled question set and block releases that lower recall or groundedness.
+
+## Sparring questions
+- Which design breaks first at 10 times the load?
+- Which data can you afford to lose?
+- How would you run each in two regions?
