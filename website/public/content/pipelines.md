@@ -25,3 +25,10 @@ flowchart LR
 - **Estimation rule:** Replay time = events / processing rate.
 - **Trade-off:** Latency vs cost.
 - **Illustrative failure and fix:** Schema change broke the indexer. Enforce compatibility.
+
+
+## Sizing, objectives and failure
+- **Size it:** replaying 1 billion events at 50,000/s takes about 5.6 hours.
+- **SLI and example SLO:** event-to-index lag under 30 s for 99%.
+- **Failure to rehearse:** a bad record blocks a partition, so quarantine and replay it.
+- **When not to:** do not add streaming when a nightly batch meets the need.

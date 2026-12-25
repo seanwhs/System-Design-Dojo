@@ -21,3 +21,18 @@ Scope, estimates, design, failure handling, trade-offs.
 
 # Architecture session
 Give teams one clinic scenario. Each chooses an application, data and security architecture, then another team attacks the weakest assumption.
+
+# Run of show: 90-minute design lab
+| Minutes | Activity | Debrief prompt |
+|---|---|---|
+| 0-10 | Scope and estimate | Which number matters most? |
+| 10-35 | First design | What did you leave out? |
+| 35-55 | Inject a failure | Who notices first? |
+| 55-75 | Compare alternatives | When is the other one better? |
+| 75-90 | Score and reflect | What would you revisit? |
+
+# Common misconceptions
+A cache is not durable storage. A queue does not add processing capacity. Replicas are not backups. A timeout does not mean failure.
+
+# Rubric levels
+0: missing. 1: named. 2: justified with a number or a failure case.

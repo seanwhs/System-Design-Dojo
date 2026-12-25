@@ -8,3 +8,11 @@ test('every wave is winnable within budget', () => wins.forEach(([server,cache,r
   assert.ok(cost(b) <= waves[i][2])
 }))
 test('an empty design fails', () => assert.ok(problems({server:0,cache:0,replica:0,queue:0}, waves[0]).length))
+
+import { measure, scenarios, missed } from '../src/logic.ts'
+test('each trade-off round is winnable', () => [[0,false,'single'],[1,true,'passive'],[0,true,'active']].forEach(([replicas,cache,region], i) =>
+  assert.deepEqual(missed({ replicas, cache, queue: false, region }, scenarios[i]), [])))
+test('limits are inclusive', () => {
+  const d = { replicas: 0, cache: false, queue: false, region: 'single' }
+  assert.deepEqual(missed(d, { name: '', ...measure(d) }), [])
+})

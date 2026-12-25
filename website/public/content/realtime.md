@@ -24,3 +24,10 @@ flowchart LR
 - **Estimation rule:** Gateways = connections / capacity, plus spare.
 - **Trade-off:** Instant vs efficient.
 - **Illustrative failure and fix:** Reconnect storm. Backoff with jitter.
+
+
+## Sizing, objectives and failure
+- **Size it:** 200,000 connections x 30 KB is about 6 GB before application state.
+- **SLI and example SLO:** messages delivered within 1 s; 99%.
+- **Failure to rehearse:** a gateway dies and clients resume from their last sequence.
+- **When not to:** do not use WebSockets for data that changes hourly.

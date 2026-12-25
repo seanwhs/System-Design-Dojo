@@ -9,3 +9,19 @@ export function problems(b: Build, [reads, writes]: number[]) {
   if (writes > (b.queue ? 2500 : 600)) out.push('The database cannot absorb the writes.')
   return out
 }
+
+// Illustrative modelling parameters, not benchmarks
+export type Design = { replicas: number; cache: boolean; queue: boolean; region: 'single' | 'passive' | 'active' }
+export const measure = (d: Design) => {
+  const r = { single: [0, 0, 3600, 240, 0], passive: [0, 1200, 60, 30, 2], active: [60, 2500, 5, 1, 4] }[d.region]
+  return {
+    p99: 400 - d.replicas * 40 - (d.cache ? 200 : 0) - (d.queue ? 40 : 0) - r[0],
+    cost: 1000 + d.replicas * 300 + (d.cache ? 400 : 0) + (d.queue ? 300 : 0) + r[1],
+    rpo: r[2], rto: r[3],
+    ops: 1 + (d.replicas ? 1 : 0) + Number(d.cache) + Number(d.queue) + r[4] }
+}
+export const scenarios = [
+  { name: 'Internal tool', p99: 500, cost: 1500, rpo: 3600, rto: 240, ops: 2 },
+  { name: 'Online shop', p99: 180, cost: 3500, rpo: 60, rto: 30, ops: 6 },
+  { name: 'Payments', p99: 250, cost: 5000, rpo: 5, rto: 5, ops: 8 }]
+export const missed = (d: Design, s: typeof scenarios[number]) => (['p99', 'cost', 'rpo', 'rto', 'ops'] as const).filter(k => measure(d)[k] > s[k])

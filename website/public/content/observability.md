@@ -24,3 +24,10 @@ flowchart LR
 - **Estimation rule:** Series = product of label values.
 - **Trade-off:** Detail vs cost.
 - **Illustrative failure and fix:** User ID label overloaded metrics. Remove it.
+
+
+## Sizing, objectives and failure
+- **Size it:** 1,000 requests/s x 1 KB of logs is about 86 GB a day.
+- **SLI and example SLO:** share of telemetry visible within 60 s; 99%.
+- **Failure to rehearse:** the collector stops, so watch the watcher from outside.
+- **When not to:** do not trace every request at high volume without sampling.

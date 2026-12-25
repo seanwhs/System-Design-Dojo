@@ -7,9 +7,10 @@ import Quiz from './Quiz'
 import Game from './Game'
 import Incident from './Incident'
 import Timeline from './Timeline'
+import Tradeoff from './Tradeoff'
 import './index.css'
 
-const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', katas: 'Use cases', tutorials: 'Tutorials', downloads: 'Downloads' }
+const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', katas: 'Use cases', refarch: 'Reference architectures', tutorials: 'Tutorials', downloads: 'Downloads' }
 
 function Lesson({ dark, home }: { dark: boolean; home?: boolean }) {
   const slug = useParams().slug ?? 'home'
@@ -56,7 +57,7 @@ function App() {
       <main className="min-w-0 flex-1 max-w-4xl mx-auto p-4 md:p-8"><Routes>
         <Route path="/" element={<><Hero /><Lesson dark={dark} home /></>} />
         <Route path="/quiz" element={<Quiz />} />
-        <Route path="/game" element={<><Timeline /><div className="h-6" /><Incident /><div className="h-6" /><Game /></>} />
+        <Route path="/game" element={<><Tradeoff /><div className="h-6" /><Timeline /><div className="h-6" /><Incident /><div className="h-6" /><Game /></>} />
         <Route path="/:slug" element={<Lesson dark={dark} />} />
       </Routes></main>
     </div>

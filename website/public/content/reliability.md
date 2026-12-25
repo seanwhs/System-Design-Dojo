@@ -61,3 +61,17 @@ Three layers that each make 3 attempts can turn one request into 27. Retry at on
 - **Estimation rule:** Error budget = (1 - SLO) x requests.
 - **Trade-off:** Safety vs speed.
 - **Illustrative failure and fix:** Retries multiplied an outage. Set a retry budget.
+
+## End-to-end drill: the impatient client
+```mermaid
+sequenceDiagram
+  Client->>Gateway: POST order, key K, deadline 3 s
+  Gateway->>Service: remaining deadline 2.8 s
+  Service->>Provider: call with timeout 2 s
+  Client--xGateway: user cancels
+  Gateway-->>Service: cancellation
+  Note over Service,Provider: the charge may already be running
+  Client->>Gateway: retry with key K
+  Gateway->>Service: return the recorded state
+```
+Pass deadlines down, stop unneeded work, retry with backoff and jitter, and never assume cancellation undid a side effect.

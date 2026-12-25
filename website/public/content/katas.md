@@ -170,3 +170,16 @@ Redo any kata after applying one change, and say what breaks first.
 | p99 under 100 ms | Which hops can go? |
 | Data must stay in one country | Where do backups and logs live? |
 | Half the budget | Which guarantee do you relax? |
+
+# Competing designs
+| Kata | Option A | Option B | Do not pick B when |
+|---|---|---|---|
+| URL shortener | Cache in front of one database | Sharded key-value store | One database still has headroom |
+| Chat | Store then push synchronously | Persist then fan out by log | Small groups and low volume |
+| News feed | Read-time merge | Write-time fan-out | Followers are huge and rarely active |
+| Ticket booking | Conditional row update | Per-event queue | Contention is low |
+| Payments | Synchronous provider call | Outbox and worker | The user must have a final answer now |
+| Document assistant | Keyword search | Hybrid retrieval and model | Exact lookup is enough |
+
+## Design self-check
+Did you cover poison messages, hot partitions, schema evolution, idempotency, access control, restore testing and a cost ceiling? Score one point each, out of 7.

@@ -26,3 +26,13 @@ For every drill write: scope, numbers, API, data, diagram, failures, trade-off.
 10. Write an SLO and one alert for checkout.
 11. List three threats to a file-sharing app and their defences.
 12. Cost a service with 2,000 peak requests/s.
+
+# Capacity worksheet
+| Quantity | Your value | Working |
+|---|---|---|
+| Daily requests | | |
+| Average and peak QPS | | |
+| Storage per year | | |
+| Servers at target load | | |
+| Monthly cost | | |
+| RPO and RTO | | |

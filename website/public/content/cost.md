@@ -21,3 +21,10 @@ flowchart LR
 - **Estimation rule:** Servers = peak / (capacity x target).
 - **Trade-off:** Spend vs resilience.
 - **Illustrative failure and fix:** Debug logs dominated the bill. Sample and expire.
+
+
+## Sizing, objectives and failure
+- **Size it:** monthly cost = instances x hourly price x 730, plus storage, transfer and API calls.
+- **SLI and example SLO:** cost per 1,000 successful requests; stay within 10% of budget.
+- **Failure to rehearse:** a logging loop doubles ingestion, so alert on daily spend.
+- **When not to:** do not optimise before you can attribute spend.
