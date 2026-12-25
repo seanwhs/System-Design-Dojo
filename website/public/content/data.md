@@ -61,3 +61,10 @@ Expand the schema, write both forms, backfill, verify, switch reads, then remove
 | Bank transfer | One relational transaction | Harder to shard |
 | Shopping cart | Key-value with expiry | Limited queries |
 | Sensor history | Partition by device and time | Cross-device queries cost more |
+
+
+## Dojo card
+- **Mental model:** One owner of truth per field.
+- **Estimation rule:** Bytes per row x rows x replicas, plus indexes.
+- **Trade-off:** Consistency vs latency.
+- **Illustrative failure and fix:** Replica lag hid a new order. Read own writes from primary.

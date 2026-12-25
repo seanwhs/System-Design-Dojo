@@ -34,3 +34,10 @@ Pin dependencies, scan them, protect the build and sign artefacts. Keep tamper-r
 
 **Use case:** a clinic system gives doctors access to their own patients, records emergency overrides and reviews them.
 **Method:** draw data flows, mark trust boundaries, then check spoofing, tampering, repudiation, disclosure, denial of service and elevation of privilege (STRIDE).
+
+
+## Dojo card
+- **Mental model:** Assume one control fails.
+- **Estimation rule:** Blast radius = what one credential reaches.
+- **Trade-off:** Friction vs exposure.
+- **Illustrative failure and fix:** Shared admin key leaked. Use short-lived scoped identity.

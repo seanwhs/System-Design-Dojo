@@ -127,3 +127,10 @@ A helper process beside each service handles encryption, retries and telemetry. 
 
 ## Worked decision
 A five-person team builds food delivery. Start with a modular monolith: ordering, menu, payment and dispatch modules. Publish events through an outbox. When driver location traffic dwarfs everything else, extract dispatch. Record the reason and the measurement that triggered it.
+
+
+## Dojo card
+- **Mental model:** Boundaries follow change and teams.
+- **Estimation rule:** Serial availability multiplies.
+- **Trade-off:** Independence vs operations.
+- **Illustrative failure and fix:** Services released in lockstep. Version contracts or merge them.

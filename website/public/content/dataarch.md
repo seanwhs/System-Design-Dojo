@@ -31,3 +31,10 @@ Database per service, CQRS read models, change data capture and polyglot persist
 
 ## Governance
 Define contracts, lineage, quality checks, retention and deletion. **Use case:** a retailer streams stock changes for the website and batches finance reports overnight.
+
+
+## Dojo card
+- **Mental model:** Raw data lets you rebuild.
+- **Estimation rule:** Daily bytes x retention days.
+- **Trade-off:** Freshness vs complexity.
+- **Illustrative failure and fix:** Two revenue figures. Assign an owner and definition.

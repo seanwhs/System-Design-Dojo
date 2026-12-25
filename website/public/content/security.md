@@ -21,3 +21,10 @@ sequenceDiagram
 
 **Use case:** in a multi-tenant app, take the tenant from the verified identity, never from a request field alone.
 **Pitfall:** hiding a button is not access control.
+
+
+## Dojo card
+- **Mental model:** Authorise every object.
+- **Estimation rule:** Guess time = keyspace / attempt rate.
+- **Trade-off:** Usability vs assurance.
+- **Illustrative failure and fix:** Changed ID exposed records. Check ownership.

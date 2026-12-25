@@ -23,3 +23,10 @@ A lease alone is not enough. The store must check the fencing token.
 | CRDT | Merging concurrent edits | Collaborative editing |
 
 **Pitfall:** using wall-clock time to decide which write wins can silently discard newer data.
+
+
+## Dojo card
+- **Mental model:** A timeout means unknown.
+- **Estimation rule:** Majority = floor(n/2)+1.
+- **Trade-off:** Availability vs agreement.
+- **Illustrative failure and fix:** Stale leader overwrote data. Use fencing tokens.

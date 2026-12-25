@@ -54,3 +54,10 @@ Three layers that each make 3 attempts can turn one request into 27. Retry at on
 | Slow search | Timeout and cached popular items | Less relevant results |
 | Bad release | Canary and automatic rollback | Slower rollout |
 | Database loss | Restore backup and replay log | Restore time |
+
+
+## Dojo card
+- **Mental model:** Partial failure is normal.
+- **Estimation rule:** Error budget = (1 - SLO) x requests.
+- **Trade-off:** Safety vs speed.
+- **Illustrative failure and fix:** Retries multiplied an outage. Set a retry budget.

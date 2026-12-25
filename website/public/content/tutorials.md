@@ -46,3 +46,19 @@ In a test environment, add 2 seconds of latency to a dependency. Predict the eff
 
 ## 6. Choose an architecture
 Take a clinic booking system. List team size, peak load, data sensitivity and release needs. Pick an application style, a data style and security controls. Write one reason and one trigger to revisit for each.
+
+## 7. Templates
+**Decision record**
+```text
+Title / Date / Status
+Context and constraints
+Options considered
+Decision
+Consequences and costs
+Revisit when
+```
+**Threat model**
+```text
+Assets / Actors / Trust boundaries
+Threat (STRIDE) / Impact / Control / Owner / Test
+```

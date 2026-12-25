@@ -14,3 +14,10 @@ flowchart LR
 | Smaller model routing | Possible quality loss |
 
 **Pitfall:** optimising a minor cost while cross-region transfer or log volume dominates.
+
+
+## Dojo card
+- **Mental model:** Cost per request.
+- **Estimation rule:** Servers = peak / (capacity x target).
+- **Trade-off:** Spend vs resilience.
+- **Illustrative failure and fix:** Debug logs dominated the bill. Sample and expire.

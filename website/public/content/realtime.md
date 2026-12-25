@@ -17,3 +17,10 @@ flowchart LR
 **Numbers:** 100,000 drivers sending every 4 s is 25,000 updates per second. Keep only the latest position in the fast store.
 **Presence:** expire entries without a heartbeat.
 **Pitfall:** every client reconnecting at once. Use backoff with jitter and resume from the last sequence number.
+
+
+## Dojo card
+- **Mental model:** Connections are state.
+- **Estimation rule:** Gateways = connections / capacity, plus spare.
+- **Trade-off:** Instant vs efficient.
+- **Illustrative failure and fix:** Reconnect storm. Backoff with jitter.

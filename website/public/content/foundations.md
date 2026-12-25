@@ -59,3 +59,10 @@ Name resources, paginate with cursors, version breaking changes and return clear
 | Photo app, 2M uploads/day at 3 MB | Object storage, about 6 TB/day | Storage dominates cost |
 | Exam results released at noon | Pre-generate and serve from CDN | Corrections need purging |
 | Internal tool for 200 staff | One app, one database | Less elasticity |
+
+
+## Dojo card
+- **Mental model:** Constraints pick the design.
+- **Estimation rule:** QPS = daily requests / 86,400.
+- **Trade-off:** Simplicity vs headroom.
+- **Illustrative failure and fix:** Sized for average, fell over at lunch peak. Size for peak and load test.

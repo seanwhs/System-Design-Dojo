@@ -19,3 +19,10 @@ sequenceDiagram
 **API gateway:** one entry point for authentication, quotas and routing. Keep business rules out of it.
 **Example:** `GET /orders?after=abc&limit=20` with a cursor stays stable while new orders arrive.
 **Pitfall:** `GET` must not change data, because clients and crawlers may repeat it.
+
+
+## Dojo card
+- **Mental model:** Every hop adds delay and can fail.
+- **Estimation rule:** Round trips x distance sets the latency floor.
+- **Trade-off:** Chatty flexibility vs fewer calls.
+- **Illustrative failure and fix:** New connection per request exhausted ports. Pool connections.

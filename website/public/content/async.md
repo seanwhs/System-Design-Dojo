@@ -57,3 +57,10 @@ Use event time for correct totals and a watermark to decide when a window closes
 | Invoice emails | Queue with dead-letter queue | Delivery delay |
 | Audit trail | Append-only log | Retention cost |
 | Partner outage | Buffer, back off, replay | Backlog to manage |
+
+
+## Dojo card
+- **Mental model:** Delivery repeats.
+- **Estimation rule:** Backlog growth = arrival rate - service rate.
+- **Trade-off:** Decoupling vs delay.
+- **Illustrative failure and fix:** Poison message blocked a partition. Dead-letter it and alert.

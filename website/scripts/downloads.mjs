@@ -14,5 +14,5 @@ const out = {
 }
 for (const [name, text] of Object.entries(out)) {
   fs.writeFileSync(`/tmp/${name}.md`, text)
-  execSync(`pandoc /tmp/${name}.md ${name === 'slide-deck' ? '--slide-level=2' : ''} -o public/downloads/${name}.${name === 'slide-deck' ? 'pptx' : 'docx'}`)
+  execSync(`pandoc /tmp/${name}.md --metadata date=${new Date().toISOString().slice(0, 10)} ${name === 'slide-deck' ? '--slide-level=2' : ''} -o public/downloads/${name}.${name === 'slide-deck' ? 'pptx' : 'docx'}`)
 }

@@ -160,3 +160,13 @@ flowchart LR
 **Need:** remote access without a trusted network. **Design:** identity-aware proxy, device checks, short sessions. **Risk:** identity outage, so keep an audited emergency account.
 ## 21. Plug-in invoicing
 **Need:** rules per country. **Design:** microkernel with versioned plug-ins. **Risk:** one faulty plug-in, so isolate and test it.
+
+# Constraint mutations
+Redo any kata after applying one change, and say what breaks first.
+| Mutation | Ask yourself |
+|---|---|
+| 10x read spike | What is cached, and what is shed? |
+| Writes in two regions | Who resolves conflicts? |
+| p99 under 100 ms | Which hops can go? |
+| Data must stay in one country | Where do backups and logs live? |
+| Half the budget | Which guarantee do you relax? |

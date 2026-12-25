@@ -49,5 +49,11 @@ export const questions: Q[] = [
 ['Data architecture','Data mesh is mainly about',['a database engine', 'domain ownership of data products', 'file compression'],1,'It is an operating model.'],
 ['Security architecture','Zero trust means',['trusting the office network', 'verifying every request', 'no passwords anywhere'],1,'Location grants no trust.'],
 ['Security architecture','Access depends on who shared a document with whom. Model?',['ReBAC', 'Network rules', 'Rate limiting'],0,'Relationships decide.'],
-['Security architecture','In envelope encryption the master key protects',['the network', 'the data keys', 'the logs only'],1,'Data keys encrypt the records.']
+['Security architecture','In envelope encryption the master key protects',['the network', 'the data keys', 'the logs only'],1,'Data keys encrypt the records.'],
+['Estimation','50M requests a day is about how many per second?',['58', '580', '5,800'],1,'50,000,000 / 86,400 is about 579.'],
+['Estimation','1M uploads a day at 2 MB. Raw storage per day?',['2 GB', '200 GB', '2 TB'],2,'1,000,000 x 2 MB = 2 TB.'],
+['Estimation','10,000 reads/s with a 90% hit ratio. Database reads/s?',['100', '1,000', '9,000'],1,'Only misses reach it.'],
+['Estimation','500 requests/s, each taking 0.4 s. In flight?',['200', '1,250', '50'],0,"Little's law."],
+['Estimation','10 TB of egress at an assumed $0.08 per GB',['$80', '$800', '$8,000'],1,'10,000 GB x 0.08.'],
+['Architecture diff','You replace a synchronous email call with a queue. What is new?',['Duplicate delivery to handle', 'Stronger consistency', 'No failure modes'],0,'Queues usually deliver at least once.']
 ]

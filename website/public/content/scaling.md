@@ -72,3 +72,10 @@ Active-passive is simpler but can lose recent writes. Active-active lowers laten
 | Viral article | Edge cache with short TTL | Brief staleness |
 | Login abuse | Token bucket per account and address | Some real users slowed |
 | Nightly report load | Read replica or warehouse | Data lags |
+
+
+## Dojo card
+- **Mental model:** Move the bottleneck, then measure.
+- **Estimation rule:** DB reads = reads x miss ratio.
+- **Trade-off:** Speed vs freshness.
+- **Illustrative failure and fix:** Hot key expired and stampeded the database. Coalesce and jitter.
