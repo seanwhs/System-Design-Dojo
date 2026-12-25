@@ -18,3 +18,11 @@ For every drill write: scope, numbers, API, data, diagram, failures, trade-off.
 4. Record a unique message ID and pass an idempotency key to the provider.
 5. Example: 99.9% succeed within 500 ms. Fall back to cached popular results.
 6. Cover a known answer, no answer, forbidden document, injection and stale policy.
+
+# More drills
+7. Choose an API style for partners and justify it.
+8. Explain how fencing stops a stale leader.
+9. Plan one strangler migration step.
+10. Write an SLO and one alert for checkout.
+11. List three threats to a file-sharing app and their defences.
+12. Cost a service with 2,000 peak requests/s.

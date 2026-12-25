@@ -20,3 +20,6 @@ flowchart LR
 
 ## About the Author
 Sean Wong is an Enterprise Architect, AI-Native Full-Stack Developer, and ACTA-certified Technical Trainer based in Singapore. He works at the intersection of agentic AI engineering and cybersecurity operations, designing secure, AI-augmented systems for high-stakes environments. Through training in Singapore and regulated industries, he helps engineers and technical leaders move from experimental AI pilots to resilient production systems.
+
+## Also in the dojo
+[Networking](#/networking) · [Distributed systems](#/distributed) · [Architecture](#/architecture) · [Search](#/pipelines) · [Real-time](#/realtime) · [Observability](#/observability) · [Security](#/security) · [Delivery](#/delivery) · [Cost](#/cost)

@@ -47,3 +47,10 @@ Three layers that each make 3 attempts can turn one request into 27. Retry at on
 | Recommendations down | Popular items |
 | Cache down | Limit database traffic |
 | Payment provider slow | Mark pending |
+
+## More use cases
+| Situation | Approach | Trade-off |
+|---|---|---|
+| Slow search | Timeout and cached popular items | Less relevant results |
+| Bad release | Canary and automatic rollback | Slower rollout |
+| Database loss | Restore backup and replay log | Restore time |

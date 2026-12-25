@@ -53,3 +53,10 @@ flowchart LR
 Keep a versioned test set with hard and hostile cases. Compare quality, safety, latency and cost, then canary. Log model and prompt versions.
 
 **Use cases:** support assistant, code review helper, document extraction with human review, and content moderation with appeals.
+
+## More use cases
+| Situation | Approach | Trade-off |
+|---|---|---|
+| Invoice extraction | Structured output, validation, human review | Review effort |
+| Support chat | RAG with handover to a person | Index upkeep |
+| Code review helper | Suggestions only, tests decide | False alarms |

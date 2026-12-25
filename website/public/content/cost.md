@@ -1,0 +1,16 @@
+# Cost and capacity
+Design includes the bill. Estimate compute, storage, network and third-party calls.
+
+**Worked example:** 5,000 peak requests/s with servers tested at 800 each needs 7 at full load. At a 60% target, run 11, then allow for a zone failure.
+```mermaid
+flowchart LR
+  Measure --> Model[Cost per request] --> Improve --> Verify --> Measure
+```
+| Lever | Trade-off |
+|---|---|
+| Cache | Staleness |
+| Cold storage tiers | Slower retrieval |
+| Spot capacity | Interruptions |
+| Smaller model routing | Possible quality loss |
+
+**Pitfall:** optimising a minor cost while cross-region transfer or log volume dominates.

@@ -7,7 +7,7 @@ import Quiz from './Quiz'
 import Game from './Game'
 import './index.css'
 
-const pages: Record<string, string> = { foundations: 'Foundations', scaling: 'Scaling & caching', data: 'Data', async: 'Messaging', reliability: 'Reliability', genai: 'GenAI', katas: 'Use cases', tutorials: 'Tutorials', downloads: 'Downloads' }
+const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', katas: 'Use cases', tutorials: 'Tutorials', downloads: 'Downloads' }
 
 function Lesson({ dark, home }: { dark: boolean; home?: boolean }) {
   const slug = useParams().slug ?? 'home'
@@ -44,7 +44,7 @@ function App() {
   return <HashRouter>
     <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
       <Button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">☰</Button>
-      <Logo /><b>System Design Dojo</b><small className="hidden sm:inline">Draft Edition</small>
+      <Link to="/" aria-label="Home" className="flex items-center gap-3"><Logo /><b>System Design Dojo</b></Link><small className="hidden sm:inline">Draft Edition</small>
       <Button className="ml-auto" onClick={() => setDark(!dark)}>{dark ? '☀️ Day' : '🌙 Night'}</Button>
     </header>
     <div className="flex items-start">
