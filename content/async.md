@@ -1,4 +1,19 @@
 # Messaging and events
+
+## Queues explained
+**What:** a waiting line between a producer and a worker.
+**Why:** users need not wait for slow work, and bursts are smoothed.
+**When:** email, video processing and reports. Avoid it when the caller needs the answer immediately.
+**How:** the worker takes a message, does the work, then acknowledges it. If it crashes before acknowledging, the message returns.
+
+That last rule means a message can run twice. **Idempotency** makes the repeat harmless: record the message ID in the same transaction as the effect.
+
+<div class="deep">
+
+### Deep dive: external effects
+A database transaction cannot include sending an email. Pass an idempotency key to the provider if it supports one. Otherwise accept and document a small chance of a duplicate.
+</div>
+
 A queue hands each job to one worker. A log such as Kafka retains events so several consumer groups can replay them.
 
 ## Transactional outbox

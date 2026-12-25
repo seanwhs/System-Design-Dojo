@@ -1,4 +1,16 @@
 # Reliability, security, operations
+
+## Failure explained
+Distributed systems fail partially: one part is slow while others work. A slow dependency is often worse than a dead one, because callers keep waiting and run out of connections.
+
+**Story:** a recommendation service slows from 50 ms to 10 s. Checkout waits for it, threads fill, and payments stop. With a 200 ms timeout and an empty-list fallback, shoppers can still pay.
+
+<div class="deep">
+
+### Deep dive: error budgets
+A 99.9% success target over 1,000,000 requests allows 1,000 failures. If a release uses most of them, slow down and fix reliability.
+</div>
+
 - **Timeouts** on every network call.
 - **Retries** only for safe or idempotent operations, with exponential backoff, jitter and a cap.
 - **Bulkheads** so one dependency cannot take every thread.

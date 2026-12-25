@@ -1,4 +1,20 @@
 # Foundations
+
+> System design is choosing parts and connecting them so a product keeps its promises as load grows and things break.
+
+## Start here: the words
+- **Latency** is how long one request takes. **Throughput** is how many you finish per second. A system can have high throughput and still feel slow.
+- **Availability** asks "does it answer?" **Durability** asks "is saved data still there?"
+- **Stateless** servers keep nothing between requests, so any copy can serve any user.
+
+Think of a restaurant. More waiters raise throughput, but one slow oven still limits the kitchen. Find the oven before hiring waiters.
+
+<div class="deep">
+
+### Deep dive: why the tail matters
+If a page calls 20 services and each is slow 1% of the time, independently, then about 18% of pages hit at least one slow call (1 − 0.99^20). Fan-out turns a rare delay into a common one.
+</div>
+
 ## The dojo loop
 1. **Scope**: users, core actions, what is out.
 2. **Quantify**: traffic, storage, latency, availability.

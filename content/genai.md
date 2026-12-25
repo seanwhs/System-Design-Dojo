@@ -1,4 +1,16 @@
 # GenAI systems
+
+## GenAI explained
+A language model predicts the next **token**, a piece of text. It can sound certain and be wrong. **RAG** works like an open-book exam: fetch relevant passages, then ask the model to answer from them.
+
+**Why:** answers can use private and current facts. **When not:** exact calculations and fixed rules belong in ordinary code. **Limit:** retrieval reduces unsupported answers but does not remove them.
+
+<div class="deep">
+
+### Deep dive: cost of context
+10,000 requests a day with 6,000 input tokens each is 60 million input tokens daily. Retrieving fewer, better passages lowers cost and often improves focus.
+</div>
+
 ## Retrieval-augmented generation
 ```mermaid
 flowchart LR

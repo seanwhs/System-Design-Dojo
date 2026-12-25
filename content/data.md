@@ -1,4 +1,18 @@
 # Data
+
+## Replication and sharding explained
+**Replication** copies the same data to several machines, for failover and more read capacity. **Sharding** splits different data across machines, for more write and storage capacity.
+
+**When:** first tune queries and indexes, then add replicas, and shard only when one primary cannot cope. Sharding makes joins, transactions and rebalancing harder.
+
+**Story:** you change your profile name, refresh, and see the old one. The write reached the primary, but your read hit a lagging replica. Read your own recent changes from the primary.
+
+<div class="deep">
+
+### Deep dive: lost update
+Two buyers read stock = 1 and both write 0, so one item is sold twice. Use `UPDATE item SET stock = stock - 1 WHERE id = ? AND stock > 0` and check that one row changed.
+</div>
+
 ## Choosing a store
 | Need | Fit | Example |
 |---|---|---|

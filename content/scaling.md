@@ -1,4 +1,21 @@
 # Scaling and caching
+
+## Caching explained
+**What:** a fast copy of data kept close to whoever needs it.
+**Why:** it cuts latency and protects the database.
+**When:** reads repeat and slightly old data is acceptable. Avoid it for decisions that need the latest value, such as the final stock check.
+**How:** look in the cache, fall back to the source, store the result with an expiry.
+
+**Worked example:** at 4,000 reads/s and a 95% hit ratio, the database sees 200 reads/s. At 80% it sees 800. A small drop in hit ratio quadruples database load.
+
+> **Pitfall:** treating the cache as the only copy. Caches evict and restart.
+
+<div class="deep">
+
+### Deep dive: the invalidation race
+A reader misses and loads the old value. A writer then updates the database and deletes the cache key. The slow reader finally stores the old value. Bound the damage with a TTL, or store a version and reject older writes.
+</div>
+
 **Vertical** scaling is simple but capped. **Horizontal** scaling needs stateless services: keep sessions in a shared store or signed tokens.
 
 ## Load balancing

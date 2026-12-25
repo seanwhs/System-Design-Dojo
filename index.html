@@ -1,6 +1,24 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>System Design Dojo</title>
-<style>:root{color-scheme:light dark}body{font:16px/1.65 system-ui,sans-serif;max-width:860px;margin:auto;padding:16px}nav{display:flex;flex-wrap:wrap;gap:12px;border-bottom:1px solid #8886;padding-bottom:12px}pre,table{overflow-x:auto;display:block}td,th{border:1px solid #8886;padding:4px 8px}button{display:block;width:100%;text-align:left;margin:8px 0;padding:10px;font:inherit}.mermaid{text-align:center}</style></head><body>
-<nav></nav><main>Loading…</main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>System Design Dojo (Draft Edition)</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f6f7fb;--card:#fff;--fg:#172033;--mut:#5d6880;--line:#dde1ec;--k:#1570c9}
+@media(prefers-color-scheme:dark){:root{--bg:#0d111c;--card:#161c2b;--fg:#e8ebf5;--mut:#9aa5bd;--line:#2a3247}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 Figtree,system-ui,sans-serif;display:grid;grid-template-columns:260px minmax(0,1fr)}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:20px;border-right:1px solid var(--line);background:var(--card)}
+aside a{display:block;padding:6px 10px;border-radius:8px;color:var(--fg);text-decoration:none}aside a.on{background:var(--k);color:#fff}
+input,select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}input,select{width:100%;margin:6px 0}
+button{cursor:pointer;margin:4px 4px 4px 0}progress{width:100%;accent-color:var(--k)}
+#wrap{padding:24px;max-width:960px;width:100%;margin:auto}main{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--k);border-radius:16px;padding:28px}
+h1{font-size:2.2rem;line-height:1.2;font-weight:800}h2{margin-top:2em;border-bottom:2px solid var(--line)}a{color:var(--k)}
+table{border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid var(--line);padding:6px 12px}pre{overflow-x:auto;background:var(--bg);padding:14px;border-radius:10px}
+blockquote{margin:0;padding:8px 18px;border-left:5px solid var(--k);background:var(--bg);border-radius:8px}
+.mermaid{background:var(--bg);text-align:center}.core .deep{display:none}.deep{border:1px dashed var(--k);border-radius:12px;padding:0 18px}small{color:var(--mut)}
+@media(max-width:760px){body{display:block}aside{position:static;height:auto}#wrap{padding:8px}main{padding:16px}}
+</style></head><body>
+<aside><h3>🥋 System Design Dojo</h3><small>Draft Edition</small>
+<input id="search" placeholder="Search lessons" aria-label="Search lessons"><select id="level" aria-label="Depth"><option value="core">Core depth</option><option value="all">Deep dive</option></select>
+<nav></nav><progress max="1" value="0" aria-label="Progress"></progress><small id="count"></small></aside>
+<div id="wrap"><main>Loading…</main><p><button id="done">✓ Mark lesson complete</button></p></div>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
 <script src="app.js"></script></body></html>

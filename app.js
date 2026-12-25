@@ -1,7 +1,12 @@
-const pages={home:'Home',foundations:'Foundations',scaling:'Scaling',data:'Data',async:'Messaging',reliability:'Reliability',genai:'GenAI',downloads:'Downloads',katas:'Use Cases',tutorials:'Tutorials',game:'Game'};
-const main=document.querySelector('main');
-document.querySelector('nav').innerHTML=Object.entries(pages).map(([k,v])=>`<a href="#${k}">${v}</a>`).join('');
-mermaid.initialize({startOnLoad:false,theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default'});
+const pages={home:['Home','#1570c9'],foundations:['Foundations','#007c7e'],scaling:['Scaling & caching','#008000'],data:['Data','#8a6508'],async:['Messaging','#c4410e'],reliability:['Reliability','#b22222'],genai:['GenAI','#9400d3'],katas:['Use cases','#d60084'],tutorials:['Tutorials','#1570c9'],game:['Game','#c400c4'],downloads:['Downloads','#007c7e']};
+const $=x=>document.querySelector(x),main=$('main'),nav=$('nav');
+const load=()=>{try{return JSON.parse(localStorage.getItem('dojo'))||{}}catch{return {}}};
+const done=load(),page=()=>location.hash.slice(1)||'home';
+function menu(keys=Object.keys(pages)){
+  nav.innerHTML=keys.map(k=>`<a href="#${k}" class="${k===page()?'on':''}">${done[k]?'✓ ':''}${pages[k][0]}</a>`).join('')||'<small>No matches</small>';
+  const lessons=Object.keys(pages).filter(k=>k!=='game'&&k!=='downloads'),n=lessons.filter(k=>done[k]).length;
+  $('progress').value=n/lessons.length;$('#count').textContent=`${n} of ${lessons.length} complete`}
+mermaid.initialize({startOnLoad:false,theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'neutral'});
 const Q=[
 ['Reads outnumber writes 100:1 and the database is saturated. First move?',['Add a cache-aside layer','Shard immediately','Rewrite in a faster language'],0,'Caching absorbs repeated reads. Sharding is costlier to undo.'],
 ['A payment request times out and the client retries. What prevents a double charge?',['A longer timeout','An idempotency key','More servers'],1,'The server records the key and returns the first result.'],
@@ -28,12 +33,20 @@ function game(i=0,score=0){
     const next=document.createElement('button');next.textContent='Next';next.onclick=()=>game(i+1,score+(n===ans));main.append(next)});
 }
 async function route(){
-  const p=location.hash.slice(1)||'home';
+  const p=pages[page()]?page():'home';
+  document.documentElement.style.setProperty('--k',pages[p][1]);menu();
+  $('#done').hidden=p==='game'||p==='downloads';
   if(p==='game')return game();
-  try{const r=await fetch(`content/${pages[p]?p:'home'}.md`);if(!r.ok)throw r.status;
+  try{const r=await fetch(`content/${p}.md`);if(!r.ok)throw r.status;
     main.innerHTML=marked.parse(await r.text());
-    main.querySelectorAll('code.language-mermaid').forEach(c=>{c.parentElement.className='mermaid';c.parentElement.textContent=c.textContent});
+    main.querySelectorAll('code.language-mermaid').forEach(c=>{const d=c.parentElement;d.className='mermaid';d.textContent=c.textContent});
     await mermaid.run({querySelector:'.mermaid'});scrollTo(0,0)}
-  catch(e){main.textContent='Could not load page: '+e}
+  catch(e){main.textContent='Could not load this page: '+(e.message||e)}
 }
+$('#level').onchange=e=>main.classList.toggle('core',e.target.value==='core');main.classList.add('core');
+$('#done').onclick=()=>{done[page()]=true;try{localStorage.setItem('dojo',JSON.stringify(done))}catch{}menu()};
+let index;
+$('#search').oninput=async e=>{const q=e.target.value.toLowerCase();if(!q)return menu();
+  index??=Promise.all(Object.keys(pages).filter(k=>k!=='game').map(async k=>[k,(await(await fetch(`content/${k}.md`)).text()).toLowerCase()]));
+  menu((await index).filter(([,t])=>t.includes(q)).map(([k])=>k))};
 addEventListener('hashchange',route);route();
