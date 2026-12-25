@@ -5,6 +5,7 @@ import { marked } from 'marked'
 import { Button, Card, Logo } from './ui'
 import Quiz from './Quiz'
 import Game from './Game'
+import Incident from './Incident'
 import './index.css'
 
 const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', katas: 'Use cases', tutorials: 'Tutorials', downloads: 'Downloads' }
@@ -54,7 +55,7 @@ function App() {
       <main className="min-w-0 flex-1 max-w-4xl mx-auto p-4 md:p-8"><Routes>
         <Route path="/" element={<><Hero /><Lesson dark={dark} home /></>} />
         <Route path="/quiz" element={<Quiz />} />
-        <Route path="/game" element={<Game />} />
+        <Route path="/game" element={<><Incident /><div className="h-6" /><Game /></>} />
         <Route path="/:slug" element={<Lesson dark={dark} />} />
       </Routes></main>
     </div>

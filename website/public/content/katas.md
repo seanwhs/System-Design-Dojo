@@ -112,3 +112,45 @@ flowchart TB
 - Which design breaks first at 10 times the load?
 - Which data can you afford to lose?
 - How would you run each in two regions?
+
+# More use cases
+## 7. Ride hailing
+**Need:** match riders with nearby drivers. **Design:** latest positions in a geospatial index by region; one trip state machine. **Risk:** two riders matched to one driver, so claim the driver atomically.
+```mermaid
+stateDiagram-v2
+  Requested --> Matched --> OnTrip --> Paid
+  Requested --> Cancelled
+```
+## 8. Collaborative editor
+**Need:** many people type at once. **Design:** WebSockets, operation log, snapshots, and CRDT or operational transformation to merge. **Risk:** offline edits and permission removal.
+## 9. Cloud file sync
+**Need:** sync large files. **Design:** split into hashed chunks, upload only missing ones, keep metadata transactional. **Risk:** concurrent edits, so keep both as a conflict copy.
+```mermaid
+flowchart LR
+  Device --> Meta[Metadata API] --> DB[(Versions)]
+  Device --> Blob[(Chunk store)]
+  Meta --> Notify --> Other[Other devices]
+```
+## 10. Notification platform
+**Need:** email, SMS and push with preferences. **Design:** queue per channel and priority. **Risk:** a marketing blast delaying one-time passcodes, so isolate urgent traffic.
+## 11. Web crawler
+**Need:** fetch billions of pages politely. **Design:** URL frontier partitioned by host, fetchers, parser, duplicate detection. **Risk:** crawler traps and overloading a site.
+## 12. Leaderboard
+**Need:** live ranks. **Design:** sorted set for scores, durable event log for rebuilding. **Risk:** cheating, so validate scores on the server.
+## 13. Distributed job scheduler
+**Need:** run jobs on time. **Design:** due-job index, workers claim with a lease. **Risk:** double execution, so make jobs idempotent.
+## 14. Fraud detection
+**Need:** decide during checkout. **Design:** streaming features plus rules and a model. **Risk:** model outage, so define a fallback by transaction value.
+```mermaid
+flowchart LR
+  Txn --> Score --> Decision{Allow, review, block}
+  Stream[[Events]] --> Features[(Features)] --> Score
+```
+## 15. Food delivery
+**Need:** order, cook, dispatch. **Design:** saga across order, restaurant and payment. **Risk:** restaurant rejects after payment, so refund.
+## 16. Metrics platform
+**Need:** ingest millions of points. **Design:** buffered ingestion, time-series storage, downsampling. **Risk:** high-cardinality labels.
+## 17. Online exam
+**Need:** 50,000 start together. **Design:** pre-publish encrypted papers, autosave answers idempotently. **Risk:** clock cheating, so the server owns the deadline.
+## 18. Recommendation system
+**Need:** personalised items. **Design:** generate candidates offline and online, then rank and filter. **Risk:** new users, so fall back to popular items.

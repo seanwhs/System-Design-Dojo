@@ -1,0 +1,18 @@
+import fs from 'node:fs'
+import { execSync } from 'node:child_process'
+import { questions } from '../src/questions.ts'
+const order = 'home foundations networking scaling data distributed architecture async pipelines realtime reliability observability security delivery cost genai katas tutorials'.split(' ')
+const book = order.map(f => fs.readFileSync(`public/content/${f}.md`, 'utf8').replace(/^<\/?div.*$/gm, '')).join('\n\n')
+const quiz = key => questions.map(([t, q, o, a, w], i) => `**${i + 1}. (${t}) ${q}**\n\n${o.map(x => `- ${x}`).join('\n')}\n${key ? `\nAnswer: ${o[a]}. ${w}\n` : ''}`).join('\n')
+const src = f => fs.readFileSync(`../src/${f}.md`, 'utf8')
+const out = {
+  'dojo-book': book,
+  workbook: `${src('workbook')}\n\n# Quiz practice\n${quiz(false)}`,
+  'trainer-guide': `${src('trainer-guide')}\n\n# Quiz answer key\n${quiz(true)}`,
+  'student-guide': `${src('student-guide')}\n\n${book}`,
+  'slide-deck': book.replace(/```mermaid[\s\S]*?```/g, '*Diagram: see the Dojo site.*')
+}
+for (const [name, text] of Object.entries(out)) {
+  fs.writeFileSync(`/tmp/${name}.md`, text)
+  execSync(`pandoc /tmp/${name}.md ${name === 'slide-deck' ? '--slide-level=2' : ''} -o public/downloads/${name}.${name === 'slide-deck' ? 'pptx' : 'docx'}`)
+}
