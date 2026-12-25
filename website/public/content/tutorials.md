@@ -43,3 +43,6 @@ In a shared store this must run atomically. **Exercise:** decide whether to fail
 
 ## 5. Run a failure drill
 In a test environment, add 2 seconds of latency to a dependency. Predict the effect, check timeouts and alerts, then record the gap.
+
+## 6. Choose an architecture
+Take a clinic booking system. List team size, peak load, data sensitivity and release needs. Pick an application style, a data style and security controls. Write one reason and one trigger to revisit for each.

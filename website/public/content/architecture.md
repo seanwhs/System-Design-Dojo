@@ -60,6 +60,63 @@ A bad release or noisy customer affects one cell. The router and cross-cell repo
 ## Backend for frontend
 Give web and mobile their own thin API layer that shapes data for each. It reduces chatty clients, but duplicated business rules will drift.
 
+## The four big styles in detail
+### Modular monolith
+**How a request flows:** one process receives it, the owning module handles it, and other modules are called through their public interfaces in memory.
+```mermaid
+flowchart LR
+  Req --> App
+  subgraph App[One deployment]
+    Orders --> Catalogue
+    Orders --> Billing
+  end
+  Orders --> O[(orders schema)]
+  Billing --> B[(billing schema)]
+```
+**Use it** for a new product or one to three teams. **Operate it** with identical copies behind a load balancer. **"Deploys together"** means a small billing fix releases the whole application, so you need fast tests and feature flags. **Warning sign:** release queues form between teams.
+
+### Microservices
+**How a request flows:** a gateway routes to a service, which may call others or publish events. Each call needs a timeout, identity and trace ID.
+**Use it** when teams need independent release and parts have very different load. **Operate it** with service discovery, automated pipelines, central telemetry and an owner per service. **Data:** no shared tables. Use APIs, events and sagas. **Example:** a streaming company scales video playback separately from billing. **Warning sign:** one feature needs five coordinated releases.
+
+### Event-driven
+**How it flows:** a service commits a change and an outbox record, a relay publishes the fact, and consumers act independently.
+```mermaid
+flowchart LR
+  Order[Orders] --> Bus[[OrderPlaced]]
+  Bus --> Email
+  Bus --> Loyalty
+  Bus --> Warehouse
+```
+**"Harder tracing"** happens because nobody calls the consumers directly. Carry a correlation ID and keep a catalogue of who consumes what. **Use it** for many reactions to one fact. **Avoid it** when the user needs an immediate answer. **Warning sign:** events that are really commands, such as `SendEmailNow`.
+
+### Serverless
+**How it flows:** an upload or HTTP call triggers a function, which stores state elsewhere and stops.
+```mermaid
+flowchart LR
+  Upload --> Store[(Object store)] --> Fn[Resize function] --> Out[(Thumbnails)]
+  Fn -.failures.-> DLQ[Dead letter queue]
+```
+**"Spiky, short tasks"** benefit because idle time costs little. Make handlers idempotent, cap concurrency to protect databases and watch platform lock-in.
+
+## Client-server and n-tier
+Clients ask and servers answer. Tiers separate presentation, application and data onto different machines, which allows each to be secured and scaled. A typical web shop is three-tier.
+
+## Service-oriented architecture
+Larger business services are reused across an enterprise, often through an integration bus. It suits joining many existing systems. A bus stuffed with business rules becomes a bottleneck.
+
+## Microkernel (plug-in)
+A small core offers extension points and plug-ins add features. Code editors and tax engines with per-country rules fit. The plug-in contract is hard to change, and third-party plug-ins need sandboxing.
+
+## Peer-to-peer
+Nodes both consume and provide. File distribution and some calls use it. Discovery, churn and trust are the problems.
+
+## Space-based
+Processing units keep working data in a replicated in-memory grid and persist asynchronously. It suits extreme spikes such as ticket sales. Conflicts and recovery are difficult.
+
+## Sidecar and service mesh
+A helper process beside each service handles encryption, retries and telemetry. A mesh manages those helpers centrally. It gives consistency but adds latency and another system to run.
+
 ## Comparing them
 | Style | Operational effort | Independent scaling | Consistency |
 |---|---|---|---|

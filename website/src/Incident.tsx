@@ -11,6 +11,9 @@ const incidents: [string, string[], string][] = [
   ['A secret was pushed to a public repository', ['Revoke and rotate it', 'Delete the commit only', 'Make a note'], 'Assume it was copied.'],
   ['Cache restarts and the database is swamped', ['Shed load and warm gradually', 'Retry everything', 'Turn off timeouts'], 'Protect the source of truth.'],
   ['The chatbot quotes a document the user cannot open', ['Filter permissions at retrieval', 'Ask the model to be discreet', 'Lower temperature'], 'Never give the model forbidden text.'],
+  ['Finance and sales report different revenue', ['Agree one owned definition', 'Add another dashboard', 'Run reports more often'], 'Truth needs an owner.'],
+  ['A stolen laptop still reaches internal tools', ['Revoke sessions and require device checks', 'Trust the VPN', 'Rename the server'], 'Verify every request.'],
+  ['One plug-in crashes the whole billing core', ['Isolate plug-ins', 'Add more plug-ins', 'Remove the logs'], 'Contain extension failures.'],
   ['A zone goes dark', ['Shift traffic to healthy zones', 'Wait it out', 'Deploy a new feature'], 'Redundancy needs a tested switch.']]
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5)
 const deal = () => shuffle(incidents).map(([q, c, why]) => ({ q, right: c[0], choices: shuffle(c), why }))
@@ -31,7 +34,7 @@ export default function Incident() {
     return () => clearTimeout(t)
   })
   const restart = () => { setDeck(deal()); setS({ i: 0, health: 100, score: 0, streak: 0, time: 20, note: '', running: true }) }
-  if (!s.running) return <Card><h1 className="text-3xl font-bold">🚨 On-Call Hero</h1><p className="my-3">Ten incidents, 20 seconds each. Four mistakes and the site is down. Speed and streaks score more.</p><Button onClick={restart}>Start shift</Button></Card>
+  if (!s.running) return <Card><h1 className="text-3xl font-bold">🚨 On-Call Hero</h1><p className="my-3">Thirteen incidents, 20 seconds each. Four mistakes and the site is down. Speed and streaks score more.</p><Button onClick={restart}>Start shift</Button></Card>
   return <Card><p>❤️ {s.health}% · ⭐ {s.score} · 🔥 {s.streak}</p><progress className="w-full" max={20} value={s.time} aria-label="Time left" />
     {over ? <><h2 className="text-2xl font-bold my-3">{s.health > 0 ? '🏆 Shift survived!' : '💀 Site down'}</h2><Button onClick={restart}>New shift</Button></>
       : <><h2 className="text-xl font-bold my-3">{card.q}</h2>{card.choices.map(c => <Button key={c} className="block w-full text-left mb-2" onClick={() => answer(c)}>{c}</Button>)}</>}

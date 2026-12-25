@@ -18,3 +18,6 @@ Ask "what breaks first?" and "what did you give up?" Change one requirement half
 
 # Rubric (0 to 2 each)
 Scope, estimates, design, failure handling, trade-offs.
+
+# Architecture session
+Give teams one clinic scenario. Each chooses an application, data and security architecture, then another team attacks the weakest assumption.

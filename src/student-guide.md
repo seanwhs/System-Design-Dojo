@@ -12,3 +12,6 @@ Redo one use case from memory, then compare. Play the game and review missed ans
 
 # Self-check
 Can I estimate peak load? Can I make a retry safe? Can I say what is lost in a failover?
+
+# Architecture checklist
+Name the style, the data owner, the trust boundaries, one cost and the trigger to revisit.

@@ -41,5 +41,13 @@ export const questions: Q[] = [
 ['Security','Best defence against SQL injection',['Parameterised queries', 'Hidden fields', 'Longer passwords'],0,'Data never becomes code.'],
 ['Delivery','Which release exposes a few users first?',['Blue-green', 'Canary', 'Recreate'],1,'It limits the blast radius.'],
 ['Delivery','A readiness check decides whether to',['restart', 'send traffic', 'delete data'],1,'Liveness decides restarts.'],
-['Cost','5,000 req/s, 800 per server, 60% target. Servers?',['7', '11', '20'],1,'5000 / 480 rounds up to 11.']
+['Cost','5,000 req/s, 800 per server, 60% target. Servers?',['7', '11', '20'],1,'5000 / 480 rounds up to 11.'],
+['Architecture','Per-country rules added to a stable core suit',['microkernel', 'peer-to-peer', 'space-based'],0,'Plug-ins extend the core.'],
+['Architecture','What does a sidecar usually handle?',['Business rules', 'Encryption and telemetry', 'Table design'],1,'Cross-cutting concerns.'],
+['Data architecture','Which layer keeps raw data?',['Gold', 'Silver', 'Bronze'],2,'Later layers are rebuilt from it.'],
+['Data architecture','Kappa differs from Lambda by',['using only a stream path', 'using only batch', 'having no log'],0,'It replays to recompute.'],
+['Data architecture','Data mesh is mainly about',['a database engine', 'domain ownership of data products', 'file compression'],1,'It is an operating model.'],
+['Security architecture','Zero trust means',['trusting the office network', 'verifying every request', 'no passwords anywhere'],1,'Location grants no trust.'],
+['Security architecture','Access depends on who shared a document with whom. Model?',['ReBAC', 'Network rules', 'Rate limiting'],0,'Relationships decide.'],
+['Security architecture','In envelope encryption the master key protects',['the network', 'the data keys', 'the logs only'],1,'Data keys encrypt the records.']
 ]

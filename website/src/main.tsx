@@ -8,7 +8,7 @@ import Game from './Game'
 import Incident from './Incident'
 import './index.css'
 
-const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', katas: 'Use cases', tutorials: 'Tutorials', downloads: 'Downloads' }
+const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', katas: 'Use cases', tutorials: 'Tutorials', downloads: 'Downloads' }
 
 function Lesson({ dark, home }: { dark: boolean; home?: boolean }) {
   const slug = useParams().slug ?? 'home'

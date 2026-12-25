@@ -154,3 +154,9 @@ flowchart LR
 **Need:** 50,000 start together. **Design:** pre-publish encrypted papers, autosave answers idempotently. **Risk:** clock cheating, so the server owns the deadline.
 ## 18. Recommendation system
 **Need:** personalised items. **Design:** generate candidates offline and online, then rank and filter. **Risk:** new users, so fall back to popular items.
+## 19. Retail analytics platform
+**Need:** live stock and nightly finance. **Design:** change capture into a log, medallion layers, stream view for stock. **Risk:** two definitions of revenue, so assign an owner.
+## 20. Zero-trust staff portal
+**Need:** remote access without a trusted network. **Design:** identity-aware proxy, device checks, short sessions. **Risk:** identity outage, so keep an audited emergency account.
+## 21. Plug-in invoicing
+**Need:** rules per country. **Design:** microkernel with versioned plug-ins. **Risk:** one faulty plug-in, so isolate and test it.

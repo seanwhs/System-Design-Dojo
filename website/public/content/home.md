@@ -23,3 +23,5 @@ Sean Wong is an Enterprise Architect, AI-Native Full-Stack Developer, and ACTA-c
 
 ## Also in the dojo
 [Networking](#/networking) · [Distributed systems](#/distributed) · [Architecture](#/architecture) · [Search](#/pipelines) · [Real-time](#/realtime) · [Observability](#/observability) · [Security](#/security) · [Delivery](#/delivery) · [Cost](#/cost)
+
+**Architecture trio:** [Application styles](#/architecture) · [Data architectures](#/dataarch) · [Security architectures](#/secarch)
