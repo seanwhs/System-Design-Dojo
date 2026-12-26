@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import { execSync } from 'node:child_process'
 import { questions } from '../src/questions.ts'
-const order = 'home foundations networking scaling data distributed architecture dataarch secarch async pipelines realtime reliability observability security delivery cost genai katas refarch tutorials'.split(' ')
+const order = 'home foundations networking scaling data distributed architecture dataarch secarch async pipelines realtime reliability observability security delivery cost genai katas refarch casebook tutorials'.split(' ')
 const book = order.map(f => fs.readFileSync(`public/content/${f}.md`, 'utf8').replace(/^<\/?div.*$/gm, '')).join('\n\n')
 const quiz = key => questions.map(([t, q, o, a, w], i) => `**${i + 1}. (${t}) ${q}**\n\n${o.map(x => `- ${x}`).join('\n')}\n${key ? `\nAnswer: ${o[a]}. ${w}\n` : ''}`).join('\n')
 const src = f => fs.readFileSync(`../src/${f}.md`, 'utf8')
@@ -9,6 +9,7 @@ const out = {
   'dojo-book': book,
   workbook: `${src('workbook')}\n\n# Quiz practice\n${quiz(false)}`,
   'trainer-guide': `${src('trainer-guide')}\n\n# Quiz answer key\n${quiz(true)}`,
+  scorecard: src('scorecard'),
   'student-guide': `${src('student-guide')}\n\n${book}`,
   'slide-deck': book.replace(/```mermaid[\s\S]*?```/g, '*Diagram: see the Dojo site.*')
 }
@@ -18,3 +19,6 @@ for (const [name, text] of Object.entries(out)) {
 }
 const { createHash } = await import('node:crypto')
 fs.writeFileSync('public/downloads/SHA256SUMS', fs.readdirSync('public/downloads').filter(f => f !== 'SHA256SUMS').map(f => `${createHash('sha256').update(fs.readFileSync(`public/downloads/${f}`)).digest('hex')}  ${f}`).join('\n') + '\n')
+
+const { sourceHash } = await import('./sources.mjs')
+fs.writeFileSync('public/downloads/SOURCES.sha256', sourceHash() + '\n')

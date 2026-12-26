@@ -25,3 +25,8 @@ export const scenarios = [
   { name: 'Online shop', p99: 180, cost: 3500, rpo: 60, rto: 30, ops: 6 },
   { name: 'Payments', p99: 250, cost: 5000, rpo: 5, rto: 5, ops: 8 }]
 export const missed = (d: Design, s: typeof scenarios[number]) => (['p99', 'cost', 'rpo', 'rto', 'ops'] as const).filter(k => measure(d)[k] > s[k])
+
+export function estimate(daily: number, peak: number, bytes: number, writePct: number, days: number, hitPct: number) {
+  const qps = daily / 86400, writes = daily * writePct / 100
+  return { 'Average requests/s': qps, 'Peak requests/s': qps * peak, 'Stored GB (one copy)': writes * bytes * days / 1e9, 'Peak database reads/s': qps * peak * (1 - writePct / 100) * (1 - hitPct / 100) }
+}

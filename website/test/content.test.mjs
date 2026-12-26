@@ -3,7 +3,7 @@ import assert from 'node:assert'
 import fs from 'node:fs'
 import { questions } from '../src/questions.ts'
 const dir = 'public/content', files = fs.readdirSync(dir)
-const skip = ['home.md', 'katas.md', 'refarch.md', 'tutorials.md', 'downloads.md']
+const skip = ['home.md', 'katas.md', 'refarch.md', 'casebook.md', 'tutorials.md', 'downloads.md']
 test('topic pages have a Dojo card', () => files.filter(f => !skip.includes(f)).forEach(f => assert.match(fs.readFileSync(`${dir}/${f}`, 'utf8'), /## Dojo card/, f)))
 test('internal and download links resolve', () => files.forEach(f => {
   const text = fs.readFileSync(`${dir}/${f}`, 'utf8')

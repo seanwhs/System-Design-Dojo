@@ -14,6 +14,7 @@ export default function Quiz() {
   const record = (t: string, ok: boolean) => { const all = read(), [c, n] = all[t] ?? [0, 0]; all[t] = [c + Number(ok), n + 1]; try { localStorage.setItem('quiz-stats', JSON.stringify(all)) } catch {} }
   if (!set) return <Card><h1 className="text-3xl font-bold mb-4">Quiz: {questions.length} questions</h1>
     {topics.map(t => <Button key={t} className="mr-2 mb-2" onClick={() => start(questions.filter(q => t === 'All' || q[0] === t))}>{t}</Button>)}
+    {Object.values(stats).some(([c, n]) => c / n < 0.7) && <Button onClick={() => start(questions.filter(q => { const x = stats[q[0]]; return x && x[0] / x[1] < 0.7 }))}>Practise weak topics</Button>}
     {Object.entries(stats).map(([t, [c, n]]) => <p key={t}>{t}: {Math.round(100 * c / n)}% of {n}{c / n < 0.7 ? ' (revise)' : ''}</p>)}
     <a className="underline" download="dojo-progress.json" href={`data:application/json,${encodeURIComponent(JSON.stringify(stats))}`}>Export progress</a></Card>
   if (i >= set.length) return <Card><h1 className="text-3xl font-bold">Score {set.length - wrong.length}/{set.length}</h1>
