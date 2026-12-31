@@ -39,6 +39,12 @@ Designing before scoping. Adding parts without a number. Calling a queue "exactl
 # Real incidents
 Short summaries for discussion. Read the operator’s own report before relying on details.
 
+## Cloudflare, November 2025
+**What happened:** A database permission change made a bot-management feature file grow past what the proxy software expected, causing widespread 5xx errors for hours. An attack was first suspected.
+**Lesson:** Check the size and shape of generated config before shipping it everywhere.
+**Discuss:** Which file in your system is pushed globally without validation?
+**Source:** [Cloudflare postmortem](https://blog.cloudflare.com/18-november-2025-outage/)
+
 ## GitHub, October 2018
 **What happened:** A 43-second network break led to database primaries moving across the country, with writes on both sides. Service was degraded for over 24 hours.
 **Lesson:** Automated failover must respect what the application can tolerate.

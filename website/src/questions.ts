@@ -61,5 +61,7 @@ export const questions: Q[] = [
 ['Reliability','Bad code deletes rows, and replicas copy the deletes. What saves you?',['Point-in-time backup','More replicas','A bigger cache'],0,'Replication is not backup.'],
 ['Reliability','What does a 5 minute RPO mean?',['Back up within 5 minutes of failure','Lose at most 5 minutes of data','Recover service in 5 minutes'],1,'RPO bounds data loss; RTO bounds downtime.'],
 ['GenAI','Where should an agent permission check be enforced?',['In the system prompt','In code outside the model','In the chat interface'],1,'Prompts can be overridden by hostile input.'],
-['GenAI','The steps of a task are fixed and known. What fits best?',['An autonomous agent','A fixed workflow','Several agents debating'],1,'Fixed workflows are cheaper and easier to test.']
+['GenAI','The steps of a task are fixed and known. What fits best?',['An autonomous agent','A fixed workflow','Several agents debating'],1,'Fixed workflows are cheaper and easier to test.'],
+['Scaling','A hot key expires and many requests rebuild it together. Fix?',['Coalesce the requests','Shorten the TTL','Add a region'],0,'One request refills; the others wait.'],
+['Delivery','A generated config file is pushed worldwide. Safest rollout?',['All at once','Validate, then stage it','Manual copy'],1,'Staging limits the blast radius.']
 ]

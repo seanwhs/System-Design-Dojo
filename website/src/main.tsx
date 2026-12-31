@@ -40,11 +40,12 @@ function Lesson({ dark, home, done, toggle }: { dark: boolean; home?: boolean } 
     </footer>}</Card>
 }
 
-const Hero = () => <section className="mb-6 rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-10 text-white">
-  <Logo /><h1 className="mt-4 text-4xl md:text-6xl font-extrabold">Train like an architect.</h1>
-  <p className="my-4 max-w-xl text-lg">Learn system design through lessons, diagrams, a quiz and a traffic survival game.</p>
-  {[['/foundations', 'Start training'], ['/quiz', 'Take the quiz'], ['/game', 'Play the game']].map(([to, label]) =>
-    <Link key={to} to={to} className="mr-3 mt-2 inline-block rounded-lg bg-white px-5 py-3 font-semibold text-indigo-700">{label}</Link>)}
+const Hero = () => <section className="hero mb-6 overflow-hidden rounded-3xl p-8 md:p-12 text-white">
+  <h1 className="text-4xl md:text-6xl font-extrabold">Train like an architect.</h1>
+  <p className="my-4 max-w-xl text-lg">Learn a form, apply it, then spar: lessons, real incidents, quizzes and four games.</p>
+  <Link to="/game" className="mr-3 inline-block rounded-lg bg-amber-300 px-5 py-3 font-bold text-slate-900">Play the games</Link>
+  <Link to="/foundations" className="mt-2 inline-block rounded-lg border border-white px-5 py-3 font-bold">Start with foundations</Link>
+  <div className="mt-8 flex h-3" aria-hidden="true">{['#fff', '#facc15', '#fb923c', '#22c55e', '#3b82f6', '#92400e', '#000'].map(c => <span key={c} className="flex-1" style={{ background: c }} />)}</div>
 </section>
 
 function App() {

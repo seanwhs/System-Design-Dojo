@@ -1,13 +1,18 @@
-export const parts = { server: { name: 'App server', cost: 100, max: 15 }, cache: { name: 'Cache tier', cost: 150, max: 2 }, replica: { name: 'Read replica', cost: 120, max: 5 }, queue: { name: 'Write queue', cost: 150, max: 1 } }
+export const parts = { server: { name: 'App server', cost: 100, max: 15 }, cache: { name: 'Cache tier', cost: 150, max: 2 }, replica: { name: 'Read replica', cost: 120, max: 5 }, queue: { name: 'Write queue', cost: 150, max: 2 }, cdn: { name: 'CDN', cost: 200, max: 1 } }
 export type Build = Record<keyof typeof parts, number>
-export const waves = [[800, 100, 300], [2500, 200, 600], [6000, 500, 1000], [12000, 900, 1500], [20000, 2000, 2000]]
-export const cost = (b: Build) => (Object.keys(parts) as (keyof Build)[]).reduce((sum, k) => sum + b[k] * parts[k].cost, 0)
-export function problems(b: Build, [reads, writes]: number[]) {
-  const out: string[] = []
-  if (b.server * 2000 < reads + writes) out.push('App servers are overloaded.')
-  if (reads * [1, 0.2, 0.05][b.cache] > 500 + b.replica * 1500) out.push('The database cannot serve the reads.')
-  if (writes > (b.queue ? 2500 : 600)) out.push('The database cannot absorb the writes.')
-  return out
+export const waves = [[800, 100, 300], [2500, 200, 600], [6000, 500, 1000], [12000, 900, 1500], [20000, 2000, 2000], [30000,2200,2300], [45000,2400,2600], [40000,4800,2600], [12000,1500,1700,1], [45000,3000,2800]]
+export const cost = (b: Build) => (Object.keys(parts) as (keyof Build)[]).reduce((sum, k) => sum + (b[k] ?? 0) * parts[k].cost, 0)
+// [used, capacity] per tier. A fourth wave value of 1 means the cache is down.
+export function loads(b: Build, [reads, writes, , cold]: number[]) {
+  const r = reads * (b.cdn ? 0.6 : 1)
+  return {
+    'App servers': [r + writes, b.server * 2000],
+    'Database reads': [r * (cold ? 1 : [1, 0.2, 0.05][b.cache]), 500 + b.replica * 1500],
+    'Database writes': [writes, b.queue ? b.queue * 2500 : 600] }
+}
+export function problems(b: Build, wave: number[]) {
+  const why = ['App servers are overloaded: add servers, or a CDN to shed static reads.', wave[3] ? 'The cache is down: only replicas and the CDN can carry reads.' : 'The database cannot serve the reads: add cache or replicas.', 'The database cannot absorb the writes: add a write queue.']
+  return Object.values(loads(b, wave)).flatMap(([used, cap], i) => used > cap ? [why[i]] : [])
 }
 
 // Illustrative modelling parameters, not benchmarks
