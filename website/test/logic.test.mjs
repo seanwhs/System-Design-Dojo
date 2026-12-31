@@ -22,3 +22,6 @@ test('availability: series multiplies, copies add nines', () => {
   assert.ok(Math.abs(availability([99, 99], 1).percent - 98.01) < 1e-9)
   assert.ok(Math.abs(availability([99], 2).percent - 99.99) < 1e-9)
 })
+
+import { sprintQuestion } from '../src/logic.ts'
+test('sprint questions include their answer among three distinct options', () => { for (let i = 0; i < 200; i++) { const q = sprintQuestion(); assert.ok(q.options.includes(q.right)); assert.equal(new Set(q.options).size, 3) } })

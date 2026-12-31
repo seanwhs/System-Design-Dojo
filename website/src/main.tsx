@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
-import { HashRouter, NavLink, Link, Routes, Route, useParams } from 'react-router-dom'
+import { HashRouter, useLocation, NavLink, Link, Routes, Route, useParams } from 'react-router-dom'
 import { marked } from 'marked'
 import { Button, Card, Logo } from './ui'
 import Quiz from './Quiz'
@@ -10,7 +10,7 @@ import Flashcards from './Flashcards'
 import Availability from './Availability'
 import './index.css'
 
-const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', inference: 'LLM serving', agents: 'AI agents', resilience: 'Multi-region & DR', interview: 'Interview playbook', katas: 'Use cases', refarch: 'Reference architectures', casebook: 'Casebook', tutorials: 'Tutorials', downloads: 'Downloads' }
+const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', caching: 'Caching in depth', data: 'Data', storage: 'Storage & indexes', distributed: 'Distributed systems', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', inference: 'LLM serving', agents: 'AI agents', resilience: 'Multi-region & DR', interview: 'Interview playbook', katas: 'Use cases', refarch: 'Reference architectures', casebook: 'Casebook', tutorials: 'Tutorials', downloads: 'Downloads' }
 
 type Progress = { done: string[]; toggle: (s: string) => void }
 function Lesson({ dark, home, done, toggle }: { dark: boolean; home?: boolean } & Partial<Progress>) {
@@ -40,13 +40,25 @@ function Lesson({ dark, home, done, toggle }: { dark: boolean; home?: boolean } 
     </footer>}</Card>
 }
 
-const Hero = () => <section className="mb-6 rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-10 text-white">
-  <Logo /><h1 className="mt-4 text-4xl md:text-6xl font-extrabold">Train like an architect.</h1>
-  <p className="my-4 max-w-xl text-lg">Learn system design through lessons, diagrams, a quiz and a traffic survival game.</p>
-  {[['/foundations', 'Start training'], ['/quiz', 'Take the quiz'], ['/game', 'Play the game']].map(([to, label]) =>
-    <Link key={to} to={to} className="mr-3 mt-2 inline-block rounded-lg bg-white px-5 py-3 font-semibold text-indigo-700">{label}</Link>)}
+const Hero = () => <section className="hero mb-6 overflow-hidden rounded-3xl p-8 md:p-12 text-white">
+  <h1 className="text-4xl md:text-6xl font-extrabold">Train like an architect.</h1>
+  <p className="my-4 max-w-xl text-lg">Learn a form, apply it, then spar: lessons, real incidents, quizzes and four games.</p>
+  <Link to="/game" className="mr-3 inline-block rounded-lg bg-amber-300 px-5 py-3 font-bold text-slate-900">Play the games</Link>
+  <Link to="/foundations" className="mt-2 inline-block rounded-lg border border-white px-5 py-3 font-bold">Start with foundations</Link>
+  <div className="mt-8 flex h-3" aria-hidden="true">{['#fff', '#facc15', '#fb923c', '#22c55e', '#3b82f6', '#92400e', '#000'].map(c => <span key={c} className="flex-1" style={{ background: c }} />)}</div>
 </section>
 
+const belts: [string, number, string][] = [['White', 0, '#fff'], ['Yellow', 4, '#facc15'], ['Orange', 8, '#fb923c'], ['Green', 13, '#22c55e'], ['Blue', 18, '#3b82f6'], ['Brown', 23, '#92400e'], ['Black', 29, '#000']]
+function Belt({ done }: { done: number }) {
+  useLocation()
+  const read = (k: string) => { try { return Number(localStorage.getItem(k)) || 0 } catch { return 0 } }
+  const points = done + (read('traffic-best') >= 1500 ? 3 : 0) + (read('sprint-best') >= 8 ? 3 : 0)
+  const i = belts.filter(b => points >= b[1]).length - 1, next = belts[i + 1]
+  return <div className="mb-3 rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-sm">
+    <div className="h-3 rounded border border-slate-400" style={{ background: belts[i][2] }} />
+    <b>{belts[i][0]} belt</b>, {points} points
+    <small className="block">{next ? `${next[1] - points} to ${next[0]}. ` : ''}1 per lesson; 3 for scoring 1,500 in Traffic; 3 for 8/10 in Sprint.</small></div>
+}
 function App() {
   const [dark, setDark] = useState(() => { try { return localStorage.getItem('theme') !== 'light' } catch { return true } })
   const [open, setOpen] = useState(false)
@@ -69,6 +81,7 @@ function App() {
     <div className="flex items-start">
       <nav className={`${open ? 'block' : 'hidden'} md:block fixed md:sticky top-16 z-10 w-60 shrink-0 h-[calc(100vh-4rem)] overflow-auto border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3`}>
         <input type="search" aria-label="Search lessons" placeholder="Search lessons" className="mb-2 w-full rounded-lg border px-3 py-1 text-slate-900" value={query} onFocus={index} onChange={e => setQuery(e.target.value)} />
+        <Belt done={done.length} />
         <label className="mb-2 block px-1 text-sm">{done.length} of {total} completed<progress className="block w-full" max={total} value={done.length} /></label>
         {shown.map(([to, label]) => <NavLink key={to} to={to} end onClick={() => setOpen(false)} className={({ isActive }) => `block rounded-lg px-3 py-2 ${isActive ? 'bg-indigo-600 text-white' : ''}`}>{label}{done.includes(to.slice(1)) && ' ✓'}</NavLink>)}
       </nav>

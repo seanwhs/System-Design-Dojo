@@ -1,13 +1,18 @@
-export const parts = { server: { name: 'App server', cost: 100, max: 15 }, cache: { name: 'Cache tier', cost: 150, max: 2 }, replica: { name: 'Read replica', cost: 120, max: 5 }, queue: { name: 'Write queue', cost: 150, max: 1 } }
+export const parts = { server: { name: 'App server', cost: 100, max: 15 }, cache: { name: 'Cache tier', cost: 150, max: 2 }, replica: { name: 'Read replica', cost: 120, max: 5 }, queue: { name: 'Write queue', cost: 150, max: 2 }, cdn: { name: 'CDN', cost: 200, max: 1 } }
 export type Build = Record<keyof typeof parts, number>
-export const waves = [[800, 100, 300], [2500, 200, 600], [6000, 500, 1000], [12000, 900, 1500], [20000, 2000, 2000]]
-export const cost = (b: Build) => (Object.keys(parts) as (keyof Build)[]).reduce((sum, k) => sum + b[k] * parts[k].cost, 0)
-export function problems(b: Build, [reads, writes]: number[]) {
-  const out: string[] = []
-  if (b.server * 2000 < reads + writes) out.push('App servers are overloaded.')
-  if (reads * [1, 0.2, 0.05][b.cache] > 500 + b.replica * 1500) out.push('The database cannot serve the reads.')
-  if (writes > (b.queue ? 2500 : 600)) out.push('The database cannot absorb the writes.')
-  return out
+export const waves = [[800, 100, 300], [2500, 200, 600], [6000, 500, 1000], [12000, 900, 1500], [20000, 2000, 2000], [30000,2200,2300], [45000,2400,2600], [40000,4800,2600], [12000,1500,1700,1], [45000,3000,2800]]
+export const cost = (b: Build) => (Object.keys(parts) as (keyof Build)[]).reduce((sum, k) => sum + (b[k] ?? 0) * parts[k].cost, 0)
+// [used, capacity] per tier. A fourth wave value of 1 means the cache is down.
+export function loads(b: Build, [reads, writes, , cold]: number[]) {
+  const r = reads * (b.cdn ? 0.6 : 1)
+  return {
+    'App servers': [r + writes, b.server * 2000],
+    'Database reads': [r * (cold ? 1 : [1, 0.2, 0.05][b.cache]), 500 + b.replica * 1500],
+    'Database writes': [writes, b.queue ? b.queue * 2500 : 600] }
+}
+export function problems(b: Build, wave: number[]) {
+  const why = ['App servers are overloaded: add servers, or a CDN to shed static reads.', wave[3] ? 'The cache is down: only replicas and the CDN can carry reads.' : 'The database cannot serve the reads: add cache or replicas.', 'The database cannot absorb the writes: add a write queue.']
+  return Object.values(loads(b, wave)).flatMap(([used, cap], i) => used > cap ? [why[i]] : [])
 }
 
 // Illustrative modelling parameters, not benchmarks
@@ -35,4 +40,14 @@ export function estimate(daily: number, peak: number, bytes: number, writePct: n
 export function availability(parts: number[], copies: number) {
   const total = parts.reduce((a, p) => a * (1 - (1 - p / 100) ** copies), 1)
   return { percent: total * 100, minutesDownPer30Days: (1 - total) * 30 * 24 * 60 }
+}
+
+export function sprintQuestion(rand = Math.random) {
+  const pick = (a: number[]) => a[Math.floor(rand() * a.length)]
+  const n = pick([2, 5, 10, 20, 50]), kind = pick([0, 1, 2])
+  const [text, answer, unit] = kind === 0 ? [`${n}M requests a day is about how many per second?`, Math.round(n * 1e6 / 86400), '/s']
+    : kind === 1 ? [`${n}M writes a day at 2 KB each is how much per day?`, n * 2, ' GB']
+    : [`${n},000 reads/s with a 90% cache hit ratio. Database reads per second?`, n * 100, '/s']
+  const options = [answer / 10, answer, answer * 10].map(v => `${Number(v.toFixed(1)).toLocaleString('en-US')}${unit}`)
+  return { text: String(text), right: options[1], options: options.sort(() => rand() - 0.5) }
 }
