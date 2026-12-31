@@ -10,8 +10,11 @@ State assumptions, start simple, justify each component and name a failure.
 # After class
 Redo one use case from memory, then compare. Play the game and review missed answers.
 
+# Revise
+Use Flashcards, mark lessons complete, then rehearse with the Interview playbook. The Game page has four modes: Trade-offs, Investigation, On-call and Traffic.
+
 # Self-check
-Can I estimate peak load? Can I make a retry safe? Can I say what is lost in a failover?
+Can I estimate peak load? Can I make a retry safe? Can I say what is lost in a failover? Can I set an RTO and RPO? Can I bound what an agent may do?
 
 # Architecture checklist
 Name the style, the data owner, the trust boundaries, one cost and the trigger to revisit.

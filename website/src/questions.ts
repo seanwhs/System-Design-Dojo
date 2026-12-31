@@ -59,5 +59,7 @@ export const questions: Q[] = [
 ['GenAI','Many requests share a long system prompt. What cuts repeated work?',['Random routing','Prefix caching with cache-aware routing','A longer timeout'],1,'Reusing cached prefix state skips recomputing it.'],
 ['GenAI','A user closes the chat mid-reply. What should the server do?',['Finish generating','Cancel generation','Restart the replica'],1,'Cancelling frees GPU capacity.'],
 ['Reliability','Bad code deletes rows, and replicas copy the deletes. What saves you?',['Point-in-time backup','More replicas','A bigger cache'],0,'Replication is not backup.'],
-['Reliability','What does a 5 minute RPO mean?',['Back up within 5 minutes of failure','Lose at most 5 minutes of data','Recover service in 5 minutes'],1,'RPO bounds data loss; RTO bounds downtime.']
+['Reliability','What does a 5 minute RPO mean?',['Back up within 5 minutes of failure','Lose at most 5 minutes of data','Recover service in 5 minutes'],1,'RPO bounds data loss; RTO bounds downtime.'],
+['GenAI','Where should an agent permission check be enforced?',['In the system prompt','In code outside the model','In the chat interface'],1,'Prompts can be overridden by hostile input.'],
+['GenAI','The steps of a task are fixed and known. What fits best?',['An autonomous agent','A fixed workflow','Several agents debating'],1,'Fixed workflows are cheaper and easier to test.']
 ]

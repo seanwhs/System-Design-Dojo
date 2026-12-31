@@ -6,10 +6,11 @@ import { Button, Card, Logo } from './ui'
 import Quiz from './Quiz'
 import Arena from './Arena'
 import Calc from './Calc'
+import Flashcards from './Flashcards'
 import Availability from './Availability'
 import './index.css'
 
-const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', inference: 'LLM serving', resilience: 'Multi-region & DR', interview: 'Interview playbook', katas: 'Use cases', refarch: 'Reference architectures', casebook: 'Casebook', tutorials: 'Tutorials', downloads: 'Downloads' }
+const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', inference: 'LLM serving', agents: 'AI agents', resilience: 'Multi-region & DR', interview: 'Interview playbook', katas: 'Use cases', refarch: 'Reference architectures', casebook: 'Casebook', tutorials: 'Tutorials', downloads: 'Downloads' }
 
 type Progress = { done: string[]; toggle: (s: string) => void }
 function Lesson({ dark, home, done, toggle }: { dark: boolean; home?: boolean } & Partial<Progress>) {
@@ -53,7 +54,7 @@ function App() {
   const toggle = (s: string) => setDone(old => { const next = old.includes(s) ? old.filter(x => x !== s) : [...old, s]; try { localStorage.setItem('done', JSON.stringify(next)) } catch {} return next })
   const total = Object.keys(pages).length - 1
   useEffect(() => { document.documentElement.classList.toggle('dark', dark); try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch {} }, [dark])
-  const links = [['/', 'Home'], ...Object.entries(pages).map(([k, v]) => ['/' + k, v]), ['/quiz', 'Quiz'], ['/calculator', 'Calculator'], ['/availability', 'Availability'], ['/game', 'Game']]
+  const links = [['/', 'Home'], ...Object.entries(pages).map(([k, v]) => ['/' + k, v]), ['/quiz', 'Quiz'], ['/flashcards', 'Flashcards'], ['/calculator', 'Calculator'], ['/availability', 'Availability'], ['/game', 'Game']]
   const [query, setQuery] = useState('')
   const [text, setText] = useState<Record<string, string>>({})
   const index = () => Object.keys(pages).forEach(k => { if (!text[k]) fetch(`${import.meta.env.BASE_URL}content/${k}.md`).then(r => r.ok ? r.text() : '').then(t => setText(old => ({ ...old, [k]: t.toLowerCase() }))).catch(() => {}) })
@@ -73,6 +74,7 @@ function App() {
       </nav>
       <main className="min-w-0 flex-1 max-w-4xl mx-auto p-4 md:p-8"><Routes>
         <Route path="/" element={<><Hero /><Lesson dark={dark} home /></>} />
+        <Route path="/flashcards" element={<Flashcards />} />
         <Route path="/quiz" element={<Quiz />} />
         <Route path="/game" element={<Arena />} />
         <Route path="/calculator" element={<Calc />} />

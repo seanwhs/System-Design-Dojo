@@ -183,3 +183,15 @@ Redo any kata after applying one change, and say what breaks first.
 
 ## Design self-check
 Did you cover poison messages, hot partitions, schema evolution, idempotency, access control, restore testing and a cost ceiling? Score one point each, out of 7.
+
+## Chat assistant service
+**Scope:** streamed replies, history, per-user quotas. **Numbers (assumed):** 20 requests/s, 6 s each, so about 120 in flight.
+**Design:** gateway with token limits, cache-aware router, model replicas, history store keyed by conversation.
+**Failures:** replica loss mid-stream (retry as a new generation), overload (bounded queue, then reject).
+**Trade-off:** long history improves answers but costs tokens and latency. See [LLM serving](#/inference).
+
+## Multi-region checkout
+**Scope:** orders survive a region loss. **Targets (assumed):** RTO 5 minutes, RPO near zero for payments.
+**Design:** one writer region, standby with replication, idempotency keys, reconciliation against the payment provider.
+**Failures:** split brain (fence the old writer), lagging replica (check before promoting).
+**Trade-off:** synchronous replication protects orders but slows every write. See [recovery](#/resilience).

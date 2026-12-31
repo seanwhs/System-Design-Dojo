@@ -14,10 +14,14 @@ const incidents: [string, string[], string][] = [
   ['Finance and sales report different revenue', ['Agree one owned definition', 'Add another dashboard', 'Run reports more often'], 'Truth needs an owner.'],
   ['A stolen laptop still reaches internal tools', ['Revoke sessions and require device checks', 'Trust the VPN', 'Rename the server'], 'Verify every request.'],
   ['One plug-in crashes the whole billing core', ['Isolate plug-ins', 'Add more plug-ins', 'Remove the logs'], 'Contain extension failures.'],
-  ['A zone goes dark', ['Shift traffic to healthy zones', 'Wait it out', 'Deploy a new feature'], 'Redundancy needs a tested switch.']]
+  ['A zone goes dark', ['Shift traffic to healthy zones', 'Wait it out', 'Deploy a new feature'], 'Redundancy needs a tested switch.'],
+  ['LLM replies queue up as prompts grow longer', ['Cap tokens and bound the queue', 'Remove all timeouts', 'Retry every request'], 'Tokens are the unit of load.'],
+  ['An agent keeps calling the same tool in a loop', ['Stop it with step and spend limits', 'Give it more tools', 'Raise the token limit'], 'Autonomy needs bounds.'],
+  ['A retrieved web page tells the agent to email customer data', ['Block the action by policy outside the model', 'Ask the model to ignore it', 'Use a larger model'], 'Content is not authority.'],
+  ['A bad migration wiped a table in every replica', ['Restore from a point-in-time backup', 'Fail over to a replica', 'Restart the database'], 'Replicas copy mistakes.']]
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5)
 const deal = () => shuffle(incidents).map(([q, c, why]) => ({ q, right: c[0], choices: shuffle(c), why }))
-export default function Incident() {
+export default function Incident({ active = true }: { active?: boolean }) {
   const [deck, setDeck] = useState(deal)
   const [s, setS] = useState({ i: 0, health: 100, score: 0, streak: 0, time: 20, note: '', running: false })
   const over = s.health <= 0 || s.i >= deck.length
@@ -29,12 +33,12 @@ export default function Incident() {
       note: `${ok ? '✅ Resolved.' : `💥 Outage! Best move: ${card.right}.`} ${card.why}` }
   })
   useEffect(() => {
-    if (!s.running || over) return
+    if (!active || !s.running || over) return
     const t = setTimeout(() => s.time > 1 ? setS({ ...s, time: s.time - 1 }) : answer(''), 1000)
     return () => clearTimeout(t)
   })
   const restart = () => { setDeck(deal()); setS({ i: 0, health: 100, score: 0, streak: 0, time: 20, note: '', running: true }) }
-  if (!s.running) return <Card><h1 className="text-3xl font-bold">🚨 On-Call Hero</h1><p className="my-3">Thirteen incidents, 20 seconds each. Four mistakes and the site is down. Speed and streaks score more.</p><Button onClick={restart}>Start shift</Button></Card>
+  if (!s.running) return <Card><h1 className="text-3xl font-bold">🚨 On-Call Hero</h1><p className="my-3">{incidents.length} incidents, 20 seconds each. Four mistakes and the site is down. Speed and streaks score more.</p><Button onClick={restart}>Start shift</Button></Card>
   return <Card><p>❤️ {s.health}% · ⭐ {s.score} · 🔥 {s.streak}</p><progress className="w-full" max={20} value={s.time} aria-label="Time left" />
     {over ? <><h2 className="text-2xl font-bold my-3">{s.health > 0 ? '🏆 Shift survived!' : '💀 Site down'}</h2><Button onClick={restart}>New shift</Button></>
       : <><h2 className="text-xl font-bold my-3">{card.q}</h2>{card.choices.map(c => <Button key={c} className="block w-full text-left mb-2" onClick={() => answer(c)}>{c}</Button>)}</>}

@@ -27,6 +27,13 @@ For every drill write: scope, numbers, API, data, diagram, failures, trade-off.
 11. List three threats to a file-sharing app and their defences.
 12. Cost a service with 2,000 peak requests/s.
 
+# Current topics
+13. A service gets 20 requests/s lasting 6 s. How many are in flight?
+14. Name two controls for an agent that can issue refunds.
+15. Three tiers in series are each 99.9% available. What is the total?
+
+Answers: 13. 120. 14. Approval above a limit and idempotency keys. 15. About 99.7%, if failures are independent.
+
 # Capacity worksheet
 | Quantity | Your value | Working |
 |---|---|---|

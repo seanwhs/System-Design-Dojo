@@ -8,6 +8,9 @@ npm run dev
 ```
 Production preview: `npm run build && npx vite preview`
 
+## Features
+Lessons with diagrams and search, use cases, quiz, flashcards, four game modes, estimate and availability calculators, progress saved in the browser, and downloadable guides.
+
 ## Layout
 - `website/public/content/`: lessons (Markdown)
 - `website/src/`: React app and quiz data
@@ -15,7 +18,7 @@ Production preview: `npm run build && npx vite preview`
 - `src/`: workbook and guide sources
 
 ## Adding a lesson or kata
-A topic page ends with `## Dojo card`; register new pages in `src/main.tsx` and `scripts/downloads.mjs`. A kata states scope, numbers, design, failures and trade-off. Run `npm test`.
+A topic page ends with `## Dojo card`; register new pages in `website/src/main.tsx` and `scripts/downloads.mjs`. A kata states scope, numbers, design, failures and trade-off. Run `npm test`.
 
 ## Regenerate downloads
 Needs Node 22, Pandoc and LibreOffice. In `website/`:

@@ -14,5 +14,5 @@ export default function Tradeoff() {
     <label className="block my-3">Region setup <select className="text-slate-900" value={d.region} onChange={e => setD({ ...d, region: e.target.value as Design['region'] })}>
       <option value="single">Single</option><option value="passive">Active-passive</option><option value="active">Active-active</option></select></label>
     {(Object.keys(labels) as (keyof typeof labels)[]).map(k => <p key={k}>{bad.includes(k) ? '❌' : '✅'} {labels[k]}: {m[k]} (limit {s[k]})</p>)}
-    <p role="status" className="mt-3 font-bold">{bad.length ? `${bad.length} limit(s) missed` : '🏆 All limits met. Can you do it for less?'}</p></Card>
+    <p role="status" className="mt-3 font-bold">{bad.length ? `${bad.length} limit(s) missed` : n === 0 && !d.replicas && !d.cache && !d.queue && d.region === 'single' ? '🏆 The simplest design already meets every limit. Do not over-build.' : '🏆 All limits met. Can you do it for less?'}</p></Card>
 }

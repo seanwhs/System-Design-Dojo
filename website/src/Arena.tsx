@@ -8,5 +8,5 @@ const games = { 'Trade-offs': Tradeoff, Investigation: Timeline, 'On-call': Inci
 export default function Arena() {
   const [tab, setTab] = useState<keyof typeof games>('Trade-offs')
   return <>{(Object.keys(games) as (keyof typeof games)[]).map(k => <Button key={k} className={`mr-2 mb-3 ${k === tab ? 'bg-indigo-600 text-white' : ''}`} aria-pressed={k === tab} onClick={() => setTab(k)}>{k}</Button>)}
-    {Object.entries(games).map(([k, G]) => <div key={k} hidden={k !== tab}><G /></div>)}</>
+    {Object.entries(games).map(([k, G]) => <div key={k} hidden={k !== tab}><G active={k === tab} /></div>)}</>
 }

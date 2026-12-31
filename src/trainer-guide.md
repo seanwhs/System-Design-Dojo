@@ -10,8 +10,12 @@ Learners can estimate load, draw a design, find its failure modes and defend a t
 | 09:00 | Method and estimation |
 | 10:30 | Scaling, caching and data |
 | 13:00 | Messaging and reliability |
-| 14:30 | GenAI |
+| 14:30 | GenAI, LLM serving and AI agents |
+| 15:30 | Multi-region recovery |
 | 16:00 | Team design and review |
+
+# Tools for class
+Use the Availability calculator for the reliability block, the Trade-offs and Investigation games for team debate, and Flashcards for the recap.
 
 # Facilitation
 Ask "what breaks first?" and "what did you give up?" Change one requirement halfway through.
