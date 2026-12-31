@@ -6,11 +6,13 @@ import { Button, Card, Logo } from './ui'
 import Quiz from './Quiz'
 import Arena from './Arena'
 import Calc from './Calc'
+import Availability from './Availability'
 import './index.css'
 
-const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', katas: 'Use cases', refarch: 'Reference architectures', casebook: 'Casebook', tutorials: 'Tutorials', downloads: 'Downloads' }
+const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', data: 'Data', distributed: 'Distributed systems', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', inference: 'LLM serving', resilience: 'Multi-region & DR', interview: 'Interview playbook', katas: 'Use cases', refarch: 'Reference architectures', casebook: 'Casebook', tutorials: 'Tutorials', downloads: 'Downloads' }
 
-function Lesson({ dark, home }: { dark: boolean; home?: boolean }) {
+type Progress = { done: string[]; toggle: (s: string) => void }
+function Lesson({ dark, home, done, toggle }: { dark: boolean; home?: boolean } & Partial<Progress>) {
   const slug = useParams().slug ?? 'home'
   const ref = useRef<HTMLDivElement>(null)
   const [deep, setDeep] = useState(false)
@@ -27,7 +29,14 @@ function Lesson({ dark, home }: { dark: boolean; home?: boolean }) {
     }).catch(() => { if (live && ref.current) ref.current.append('Some content could not load.') })
     return () => { live = false }
   }, [slug, dark, home])
-  return <Card><Button onClick={() => setDeep(!deep)}>{deep ? 'Core view' : 'Deep dive'}</Button><div key={`${slug}${dark}`} ref={ref} className={`md ${deep ? 'all' : ''}`} /></Card>
+  const order = Object.keys(pages).filter(k => k !== 'downloads'), i = order.indexOf(slug)
+  useEffect(() => { window.scrollTo(0, 0) }, [slug])
+  return <Card><Button onClick={() => setDeep(!deep)}>{deep ? 'Core view' : 'Deep dive'}</Button><div key={`${slug}${dark}`} ref={ref} className={`md ${deep ? 'all' : ''}`} />
+    {!home && i >= 0 && <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-4">
+      <span>{i > 0 && <Link className="underline" to={'/' + order[i - 1]}>Previous: {pages[order[i - 1]]}</Link>}</span>
+      <Button onClick={() => toggle?.(slug)} aria-pressed={done?.includes(slug)}>{done?.includes(slug) ? '✓ Completed' : 'Mark as complete'}</Button>
+      <span>{i < order.length - 1 && <Link className="underline" to={'/' + order[i + 1]}>Next: {pages[order[i + 1]]}</Link>}</span>
+    </footer>}</Card>
 }
 
 const Hero = () => <section className="mb-6 rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-10 text-white">
@@ -40,8 +49,11 @@ const Hero = () => <section className="mb-6 rounded-3xl bg-gradient-to-br from-i
 function App() {
   const [dark, setDark] = useState(() => { try { return localStorage.getItem('theme') !== 'light' } catch { return true } })
   const [open, setOpen] = useState(false)
+  const [done, setDone] = useState<string[]>(() => { try { const v = JSON.parse(localStorage.getItem('done') ?? '[]'); return Array.isArray(v) ? v : [] } catch { return [] } })
+  const toggle = (s: string) => setDone(old => { const next = old.includes(s) ? old.filter(x => x !== s) : [...old, s]; try { localStorage.setItem('done', JSON.stringify(next)) } catch {} return next })
+  const total = Object.keys(pages).length - 1
   useEffect(() => { document.documentElement.classList.toggle('dark', dark); try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch {} }, [dark])
-  const links = [['/', 'Home'], ...Object.entries(pages).map(([k, v]) => ['/' + k, v]), ['/quiz', 'Quiz'], ['/calculator', 'Calculator'], ['/game', 'Game']]
+  const links = [['/', 'Home'], ...Object.entries(pages).map(([k, v]) => ['/' + k, v]), ['/quiz', 'Quiz'], ['/calculator', 'Calculator'], ['/availability', 'Availability'], ['/game', 'Game']]
   const [query, setQuery] = useState('')
   const [text, setText] = useState<Record<string, string>>({})
   const index = () => Object.keys(pages).forEach(k => { if (!text[k]) fetch(`${import.meta.env.BASE_URL}content/${k}.md`).then(r => r.ok ? r.text() : '').then(t => setText(old => ({ ...old, [k]: t.toLowerCase() }))).catch(() => {}) })
@@ -56,14 +68,16 @@ function App() {
     <div className="flex items-start">
       <nav className={`${open ? 'block' : 'hidden'} md:block fixed md:sticky top-16 z-10 w-60 shrink-0 h-[calc(100vh-4rem)] overflow-auto border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3`}>
         <input type="search" aria-label="Search lessons" placeholder="Search lessons" className="mb-2 w-full rounded-lg border px-3 py-1 text-slate-900" value={query} onFocus={index} onChange={e => setQuery(e.target.value)} />
-        {shown.map(([to, label]) => <NavLink key={to} to={to} end onClick={() => setOpen(false)} className={({ isActive }) => `block rounded-lg px-3 py-2 ${isActive ? 'bg-indigo-600 text-white' : ''}`}>{label}</NavLink>)}
+        <label className="mb-2 block px-1 text-sm">{done.length} of {total} completed<progress className="block w-full" max={total} value={done.length} /></label>
+        {shown.map(([to, label]) => <NavLink key={to} to={to} end onClick={() => setOpen(false)} className={({ isActive }) => `block rounded-lg px-3 py-2 ${isActive ? 'bg-indigo-600 text-white' : ''}`}>{label}{done.includes(to.slice(1)) && ' ✓'}</NavLink>)}
       </nav>
       <main className="min-w-0 flex-1 max-w-4xl mx-auto p-4 md:p-8"><Routes>
         <Route path="/" element={<><Hero /><Lesson dark={dark} home /></>} />
         <Route path="/quiz" element={<Quiz />} />
         <Route path="/game" element={<Arena />} />
         <Route path="/calculator" element={<Calc />} />
-        <Route path="/:slug" element={<Lesson dark={dark} />} />
+        <Route path="/availability" element={<Availability />} />
+        <Route path="/:slug" element={<Lesson dark={dark} done={done} toggle={toggle} />} />
       </Routes></main>
     </div>
   </HashRouter>

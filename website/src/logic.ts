@@ -30,3 +30,9 @@ export function estimate(daily: number, peak: number, bytes: number, writePct: n
   const qps = daily / 86400, writes = daily * writePct / 100
   return { 'Average requests/s': qps, 'Peak requests/s': qps * peak, 'Stored GB (one copy)': writes * bytes * days / 1e9, 'Peak database reads/s': qps * peak * (1 - writePct / 100) * (1 - hitPct / 100) }
 }
+
+// Assumes failures are independent, which real systems often break.
+export function availability(parts: number[], copies: number) {
+  const total = parts.reduce((a, p) => a * (1 - (1 - p / 100) ** copies), 1)
+  return { percent: total * 100, minutesDownPer30Days: (1 - total) * 30 * 24 * 60 }
+}

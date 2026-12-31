@@ -16,3 +16,9 @@ test('limits are inclusive', () => {
   const d = { replicas: 0, cache: false, queue: false, region: 'single' }
   assert.deepEqual(missed(d, { name: '', ...measure(d) }), [])
 })
+
+import { availability } from '../src/logic.ts'
+test('availability: series multiplies, copies add nines', () => {
+  assert.ok(Math.abs(availability([99, 99], 1).percent - 98.01) < 1e-9)
+  assert.ok(Math.abs(availability([99], 2).percent - 99.99) < 1e-9)
+})

@@ -55,5 +55,9 @@ export const questions: Q[] = [
 ['Estimation','10,000 reads/s with a 90% hit ratio. Database reads/s?',['100', '1,000', '9,000'],1,'Only misses reach it.'],
 ['Estimation','500 requests/s, each taking 0.4 s. In flight?',['200', '1,250', '50'],0,"Little's law."],
 ['Estimation','10 TB of egress at an assumed $0.08 per GB',['$80', '$800', '$8,000'],1,'10,000 GB x 0.08.'],
-['Architecture diff','You replace a synchronous email call with a queue. What is new?',['Duplicate delivery to handle', 'Stronger consistency', 'No failure modes'],0,'Queues usually deliver at least once.']
+['Architecture diff','You replace a synchronous email call with a queue. What is new?',['Duplicate delivery to handle', 'Stronger consistency', 'No failure modes'],0,'Queues usually deliver at least once.'],
+['GenAI','Many requests share a long system prompt. What cuts repeated work?',['Random routing','Prefix caching with cache-aware routing','A longer timeout'],1,'Reusing cached prefix state skips recomputing it.'],
+['GenAI','A user closes the chat mid-reply. What should the server do?',['Finish generating','Cancel generation','Restart the replica'],1,'Cancelling frees GPU capacity.'],
+['Reliability','Bad code deletes rows, and replicas copy the deletes. What saves you?',['Point-in-time backup','More replicas','A bigger cache'],0,'Replication is not backup.'],
+['Reliability','What does a 5 minute RPO mean?',['Back up within 5 minutes of failure','Lose at most 5 minutes of data','Recover service in 5 minutes'],1,'RPO bounds data loss; RTO bounds downtime.']
 ]
