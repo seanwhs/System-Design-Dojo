@@ -18,6 +18,7 @@ const incidents: [string, string[], string][] = [
   ['A DNS record for a core endpoint is suddenly empty', ['Restore the record and pause the automation', 'Restart every client', 'Add more database nodes'], 'Automation needs a manual override.'],
   ['A popular cache key expires and thousands of requests miss at once', ['Coalesce requests and refresh early', 'Shorten the TTL', 'Delete the cache'], 'Prevent the stampede.'],
   ['A TLS certificate expires at midnight', ['Renew, deploy and automate expiry alerts', 'Disable verification', 'Use plain HTTP'], 'Expiry is a predictable outage.'],
+  ['A tool description from a new plug-in tells the agent to read secret files', ['Disable the server and review its access', 'Trust it, it is documentation', 'Add a longer prompt'], 'Tool metadata is untrusted input.'],
   ['A zone goes dark', ['Shift traffic to healthy zones', 'Wait it out', 'Deploy a new feature'], 'Redundancy needs a tested switch.'],
   ['LLM replies queue up as prompts grow longer', ['Cap tokens and bound the queue', 'Remove all timeouts', 'Retry every request'], 'Tokens are the unit of load.'],
   ['An agent keeps calling the same tool in a loop', ['Stop it with step and spend limits', 'Give it more tools', 'Raise the token limit'], 'Autonomy needs bounds.'],

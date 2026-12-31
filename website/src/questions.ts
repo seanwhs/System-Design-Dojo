@@ -63,5 +63,7 @@ export const questions: Q[] = [
 ['GenAI','Where should an agent permission check be enforced?',['In the system prompt','In code outside the model','In the chat interface'],1,'Prompts can be overridden by hostile input.'],
 ['GenAI','The steps of a task are fixed and known. What fits best?',['An autonomous agent','A fixed workflow','Several agents debating'],1,'Fixed workflows are cheaper and easier to test.'],
 ['Scaling','A hot key expires and many requests rebuild it together. Fix?',['Coalesce the requests','Shorten the TTL','Add a region'],0,'One request refills; the others wait.'],
-['Delivery','A generated config file is pushed worldwide. Safest rollout?',['All at once','Validate, then stage it','Manual copy'],1,'Staging limits the blast radius.']
+['Delivery','A generated config file is pushed worldwide. Safest rollout?',['All at once','Validate, then stage it','Manual copy'],1,'Staging limits the blast radius.'],
+['GenAI','An MCP server receives a client token. Forward it to the downstream API?',['Yes, it saves a step','No, use a token issued for that API','Only over HTTP'],1,'Token passthrough bypasses audience and security controls.'],
+['Reliability','The same idempotency key arrives with a different amount. Do what?',['Reject it','Charge the new amount','Charge both'],0,'One key stands for one intended action.']
 ]

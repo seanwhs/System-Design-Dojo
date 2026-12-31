@@ -10,7 +10,7 @@ import Flashcards from './Flashcards'
 import Availability from './Availability'
 import './index.css'
 
-const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', caching: 'Caching in depth', data: 'Data', storage: 'Storage & indexes', distributed: 'Distributed systems', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', inference: 'LLM serving', agents: 'AI agents', resilience: 'Multi-region & DR', interview: 'Interview playbook', katas: 'Use cases', refarch: 'Reference architectures', casebook: 'Casebook', tutorials: 'Tutorials', downloads: 'Downloads' }
+const pages: Record<string, string> = { foundations: 'Foundations', networking: 'Networking & APIs', scaling: 'Scaling & caching', caching: 'Caching in depth', data: 'Data', storage: 'Storage & indexes', distributed: 'Distributed systems', idempotency: 'Safe retries', architecture: 'Architecture styles', dataarch: 'Data architectures', secarch: 'Security architectures', async: 'Messaging', pipelines: 'Search & pipelines', realtime: 'Real-time', reliability: 'Reliability', observability: 'Observability', security: 'Security', delivery: 'Cloud & delivery', cost: 'Cost & capacity', genai: 'GenAI', inference: 'LLM serving', agents: 'AI agents', mcp: 'Tool protocols & MCP', resilience: 'Multi-region & DR', interview: 'Interview playbook', katas: 'Use cases', refarch: 'Reference architectures', casebook: 'Casebook', tutorials: 'Tutorials', glossary: 'Glossary', downloads: 'Downloads' }
 
 type Progress = { done: string[]; toggle: (s: string) => void }
 function Lesson({ dark, home, done, toggle }: { dark: boolean; home?: boolean } & Partial<Progress>) {
@@ -59,6 +59,19 @@ function Belt({ done }: { done: number }) {
     <b>{belts[i][0]} belt</b>, {points} points
     <small className="block">{next ? `${next[1] - points} to ${next[0]}. ` : ''}1 per lesson; 3 for scoring 1,500 in Traffic; 3 for 8/10 in Sprint.</small></div>
 }
+const stages: [string, string, string][] = [
+  ['Basics', '#facc15', 'foundations networking scaling caching data storage'],
+  ['Distributed', '#22c55e', 'distributed idempotency async pipelines realtime'],
+  ['Design', '#3b82f6', 'architecture dataarch secarch interview'],
+  ['Operate', '#fb923c', 'reliability observability security delivery cost resilience'],
+  ['AI systems', '#a855f7', 'genai inference agents mcp'],
+  ['Practise', '#ef4444', 'katas refarch casebook tutorials glossary']]
+const TopicMap = ({ done }: { done: string[] }) => <section className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Topic map">
+  {stages.map(([name, colour, list]) => <div key={name} className="rounded-2xl border border-t-8 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4" style={{ borderTopColor: colour }}>
+    <h2 className="mb-2 text-lg font-bold">{name}</h2>
+    <ul>{list.split(' ').map(s => <li key={s}><Link className="block py-1 hover:underline" to={'/' + s}>{pages[s]}{done.includes(s) && ' ✓'}</Link></li>)}</ul></div>)}
+</section>
+
 function App() {
   const [dark, setDark] = useState(() => { try { return localStorage.getItem('theme') !== 'light' } catch { return true } })
   const [open, setOpen] = useState(false)
@@ -86,7 +99,7 @@ function App() {
         {shown.map(([to, label]) => <NavLink key={to} to={to} end onClick={() => setOpen(false)} className={({ isActive }) => `block rounded-lg px-3 py-2 ${isActive ? 'bg-indigo-600 text-white' : ''}`}>{label}{done.includes(to.slice(1)) && ' ✓'}</NavLink>)}
       </nav>
       <main className="min-w-0 flex-1 max-w-4xl mx-auto p-4 md:p-8"><Routes>
-        <Route path="/" element={<><Hero /><Lesson dark={dark} home /></>} />
+        <Route path="/" element={<><Hero /><TopicMap done={done} /><Lesson dark={dark} home /></>} />
         <Route path="/flashcards" element={<Flashcards />} />
         <Route path="/quiz" element={<Quiz />} />
         <Route path="/game" element={<Arena />} />
