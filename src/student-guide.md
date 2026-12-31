@@ -18,3 +18,6 @@ Can I estimate peak load? Can I make a retry safe? Can I say what is lost in a f
 
 # Architecture checklist
 Name the style, the data owner, the trust boundaries, one cost and the trigger to revisit.
+
+# Using the library
+Study a tutorial, attempt a use case, compare with a reference architecture, then read a real incident.

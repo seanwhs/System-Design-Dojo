@@ -62,3 +62,30 @@ Revisit when
 Assets / Actors / Trust boundaries
 Threat (STRIDE) / Impact / Control / Owner / Test
 ```
+
+## Retry with backoff and jitter
+```python
+for attempt in range(4):
+    try:
+        return call(timeout=0.5)
+    except TransientError:
+        if attempt == 3: raise
+        sleep(random.uniform(0, min(2, 0.1 * 2 ** attempt)))
+```
+Retry only safe or idempotent calls, and in one layer only. **Check yourself:** why add randomness?
+
+## Publish events with an outbox
+1. In one transaction, write the order and an outbox row.
+2. A relay publishes unsent rows, then marks them sent.
+3. A crash between those steps sends twice, so consumers record event IDs in the same transaction as their effect.
+
+**Check yourself:** what alert shows the relay has stopped?
+
+## Set an SLO and error budget
+1. Pick a user action: checkout succeeds within 1 s.
+2. Target 99.9% over 30 days.
+3. For 2M requests, the budget is 2,000 bad ones.
+4. Alert when it is burning fast, and slow releases when it is nearly spent.
+
+## Write a decision record
+Record context, options, decision, consequences and the signal that would make you revisit it. **Practise:** choose queue or direct call for email.

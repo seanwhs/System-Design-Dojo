@@ -40,3 +40,6 @@ A cache is not durable storage. A queue does not add processing capacity. Replic
 
 # Rubric levels
 0: missing. 1: named. 2: justified with a number or a failure case.
+
+# Incident seminar (45 minutes)
+Teams read one casebook entry, draw the failure chain, propose safeguards and defend the cost of each.

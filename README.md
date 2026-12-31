@@ -9,7 +9,7 @@ npm run dev
 Production preview: `npm run build && npx vite preview`
 
 ## Features
-Lessons with diagrams and search, use cases, quiz, flashcards, four game modes, estimate and availability calculators, progress saved in the browser, and downloadable guides.
+Lessons with diagrams and search, reference architectures, use cases, a case book of real incidents, tutorials, quiz, flashcards, four game modes, estimate and availability calculators, progress saved in the browser, and downloadable guides.
 
 ## Layout
 - `website/public/content/`: lessons (Markdown)

@@ -118,7 +118,9 @@ flowchart TB
 **Need:** match riders with nearby drivers. **Design:** latest positions in a geospatial index by region; one trip state machine. **Risk:** two riders matched to one driver, so claim the driver atomically.
 ```mermaid
 stateDiagram-v2
-  Requested --> Matched --> OnTrip --> Paid
+  Requested --> Matched
+  Matched --> OnTrip
+  OnTrip --> Paid
   Requested --> Cancelled
 ```
 ## 8. Collaborative editor
@@ -195,3 +197,63 @@ Did you cover poison messages, hot partitions, schema evolution, idempotency, ac
 **Design:** one writer region, standby with replication, idempotency keys, reconciliation against the payment provider.
 **Failures:** split brain (fence the old writer), lagging replica (check before promoting).
 **Trade-off:** synchronous replication protects orders but slows every write. See [recovery](#/resilience).
+
+## Video on demand
+**Scope:** upload, transcode, play. **Numbers (assumed):** 1,000 uploads an hour at 1 GB is 1 TB an hour of raw video.
+**Design:** signed uploads, job queue, several bitrates, CDN.
+**Failures:** a transcoder dies, so jobs are leased and retried.
+**Trade-off:** more renditions play better but cost more storage.
+
+## API rate limiter
+**Scope:** limit each key, return 429. **Numbers (assumed):** 100,000 checks/s; 1M keys at 100 B is about 100 MB.
+**Design:** token bucket updated atomically in a shared store.
+**Failures:** store outage: choose fail open or closed per route.
+**Trade-off:** exact global limits add latency.
+
+## Search autocomplete
+**Scope:** top suggestions per prefix. **Numbers (assumed):** 10M searches a day at 5 calls each is about 580/s average.
+**Design:** precomputed prefix index served from memory, rebuilt from logs.
+**Failures:** unsafe or stale suggestions need a fast blocklist.
+**Trade-off:** freshness against build cost.
+
+## Flash sale
+**Scope:** sell 10,000 items without overselling. **Numbers (assumed):** 500,000 people arrive together.
+**Design:** waiting room, atomic stock reservation with expiry, then payment.
+**Failures:** abandoned carts release stock; retries reuse one key.
+**Trade-off:** fairness queue adds waiting.
+
+## Ad click aggregation
+**Scope:** count clicks per ad per minute. **Numbers (assumed):** 1B clicks a day is about 11,600/s average.
+**Design:** partitioned log, windowed stream job, raw archive for recompute.
+**Failures:** late and duplicate events.
+**Trade-off:** quick estimates against reconciled billing figures.
+
+## Digital wallet
+**Scope:** transfer money and show balances. **Numbers (assumed):** 5M transfers a day is about 58/s average.
+**Design:** double-entry ledger, one transaction per transfer, idempotency key.
+**Failures:** a timeout leaves the outcome unknown, so query by key.
+**Trade-off:** strict consistency limits cross-shard scale.
+
+## Device firmware rollout
+**Scope:** update devices safely. **Numbers (assumed):** 2M devices at 50 MB is 100 TB per release.
+**Design:** signed images on a CDN, staged cohorts, automatic halt.
+**Failures:** a bad image: keep the previous slot to roll back.
+**Trade-off:** slow rollout against slow security fixes.
+
+## Calendar reminders
+**Scope:** notify at the chosen time. **Numbers (assumed):** 10M reminders spread over one minute is about 167,000/s.
+**Design:** time-bucketed store, sharded schedulers, delivery queue.
+**Failures:** scheduler crash: lease buckets and deduplicate sends.
+**Trade-off:** precision against cost at popular times.
+
+## Webhook delivery
+**Scope:** push events to customer endpoints. **Numbers (assumed):** 50M a day is about 580/s average.
+**Design:** per-customer queues, signed payloads, backoff, dead letters.
+**Failures:** one slow customer must not block others.
+**Trade-off:** ordering reduces parallelism.
+
+## Nearby places search
+**Scope:** find places around a point. **Numbers (assumed):** 10M places at 1 KB is about 10 GB.
+**Design:** geohash or spatial index, filter then rank, replicate by region.
+**Failures:** dense cells are hotspots, so split them.
+**Trade-off:** index freshness against write cost.

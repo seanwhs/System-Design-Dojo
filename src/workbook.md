@@ -43,3 +43,8 @@ Answers: 13. 120. 14. Approval above a limit and idempotency keys. 15. About 99.
 | Servers at target load | | |
 | Monthly cost | | |
 | RPO and RTO | | |
+
+# Casebook and use case drills
+1. Pick a real incident. Draw the failure chain and add two safeguards.
+2. Pick a use case. Hide the design, solve it in 30 minutes, then compare.
+3. Adapt a reference architecture to 10x load and name what changes first.
