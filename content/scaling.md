@@ -65,3 +65,17 @@ flowchart TB
 Active-passive is simpler but can lose recent writes. Active-active lowers latency but needs conflict handling.
 
 **Use case:** a flash sale serves product pages from the CDN, queues buyers and keeps stock checks authoritative.
+
+## More use cases
+| Situation | Approach | Trade-off |
+|---|---|---|
+| Viral article | Edge cache with short TTL | Brief staleness |
+| Login abuse | Token bucket per account and address | Some real users slowed |
+| Nightly report load | Read replica or warehouse | Data lags |
+
+
+## Dojo card
+- **Mental model:** Move the bottleneck, then measure.
+- **Estimation rule:** DB reads = reads x miss ratio.
+- **Trade-off:** Speed vs freshness.
+- **Illustrative failure and fix:** Hot key expired and stampeded the database. Coalesce and jitter.

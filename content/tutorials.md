@@ -43,3 +43,190 @@ In a shared store this must run atomically. **Exercise:** decide whether to fail
 
 ## 5. Run a failure drill
 In a test environment, add 2 seconds of latency to a dependency. Predict the effect, check timeouts and alerts, then record the gap.
+
+## 6. Choose an architecture
+Take a clinic booking system. List team size, peak load, data sensitivity and release needs. Pick an application style, a data style and security controls. Write one reason and one trigger to revisit for each.
+
+## 7. Templates
+**Decision record**
+```text
+Title / Date / Status
+Context and constraints
+Options considered
+Decision
+Consequences and costs
+Revisit when
+```
+**Threat model**
+```text
+Assets / Actors / Trust boundaries
+Threat (STRIDE) / Impact / Control / Owner / Test
+```
+
+## Retry with backoff and jitter
+```python
+for attempt in range(4):
+    try:
+        return call(timeout=0.5)
+    except TransientError:
+        if attempt == 3: raise
+        sleep(random.uniform(0, min(2, 0.1 * 2 ** attempt)))
+```
+Retry only safe or idempotent calls, and in one layer only. **Check yourself:** why add randomness?
+
+## Publish events with an outbox
+1. In one transaction, write the order and an outbox row.
+2. A relay publishes unsent rows, then marks them sent.
+3. A crash between those steps sends twice, so consumers record event IDs in the same transaction as their effect.
+
+**Check yourself:** what alert shows the relay has stopped?
+
+## Set an SLO and error budget
+1. Pick a user action: checkout succeeds within 1 s.
+2. Target 99.9% over 30 days.
+3. For 2M requests, the budget is 2,000 bad ones.
+4. Alert when it is burning fast, and slow releases when it is nearly spent.
+
+## Write a decision record
+Record context, options, decision, consequences and the signal that would make you revisit it. **Practise:** choose queue or direct call for email.
+
+# More tutorials
+
+## 8. Rate limit in a shared store
+```python
+# runs as one atomic step in the store (Lua script or single command)
+def allow(key, now, cap, window):
+    n = store.incr(key, ttl=window)
+    return n <= cap
+```
+1. A counter in one server's memory is wrong the moment you run two servers.
+2. The race: two requests both read 499, both pass a cap of 500, both cost money.
+3. Make the increment and the test one atomic step, and return the retry-after seconds.
+4. Decide fail-open or fail-closed per route: closed for login and payments.
+
+**Check yourself:** why is read-then-write in application code not enough?
+
+## 9. Make a queue consumer idempotent
+```python
+def handle(msg):
+    if dedup.exists(msg.id):
+        return ack(msg)
+    with db.transaction():
+        apply(msg)
+        dedup.record(msg.id)
+    return ack(msg)
+```
+At-least-once delivery means every handler runs twice eventually. Record the message ID in the same transaction as the effect, never before or after it.
+| State | Meaning | Safe next step |
+|---|---|---|
+| Seen | ID recorded, effect not applied | Apply the effect |
+| Applied | Effect and ID committed | Acknowledge the message |
+| Acked | Offset moved | Delete the ID after retention expires |
+
+**Check yourself:** what happens if the effect commits but the ID write fails?
+
+## 10. Build a consistent hashing ring
+```python
+import hashlib
+
+def point(key):
+    return hashlib.md5(key.encode()).hexdigest()
+
+ring = sorted((point(f"{node}:{i}"), node) for node in nodes for i in range(100))
+
+def owner(key):
+    h = point(key)
+    for p, node in ring:
+        if p >= h:
+            return node
+    return ring[0][1]
+```
+100 virtual points per node smooth out skew. Adding a node moves about 1/N of the keys, not all of them. Plan the data movement before you resize.
+
+**Check yourself:** why does `hash(key) % N` behave worse than this ring when N changes?
+
+## 11. Run an outbox relay with a lease
+```python
+def relay_loop():
+    while True:
+        if not store.acquire("relay-lease", ttl=30):
+            sleep(5)
+            continue
+        for row in db.fetch_unsent(limit=100):
+            publish(row)
+            db.mark_sent(row)
+```
+1. The lease keeps one relay running; a crashed relay's lease expires and a standby takes over.
+2. Publishing before marking sent means a crash can publish twice.
+3. Consumers dedup by event ID (tutorial 9), so repeats are harmless.
+4. Alert on unsent rows older than one minute and on lease age beyond the TTL.
+
+**Check yourself:** why publish before marking sent rather than the other way round?
+
+## 12. Coalesce a cache stampede
+```python
+def get(key):
+    val = cache.get(key)
+    if val is not None:
+        return val
+    with store.lock("rebuild:" + key, ttl=10):
+        val = cache.get(key)      # the winner may have finished already
+        if val is None:
+            val = build(key)
+            cache.set(key, val, ttl=300 + jitter(60))
+    return val
+```
+1. One hot key expiring at peak sends thousands of rebuilds at the database at once.
+2. The first miss takes a per-key lock and rebuilds; the others wait, then read the fresh copy.
+3. In one process, share the in-flight promise; across a cluster, lock in the shared store.
+4. Jitter the TTLs so keys never expire together.
+
+**Check yourself:** why is serving a slightly stale copy during the rebuild the right trade?
+
+## 13. Rename a column without downtime
+```sql
+ALTER TABLE orders ADD COLUMN total_cents BIGINT;   -- expand
+UPDATE orders SET total_cents = total * 100
+  WHERE total_cents IS NULL;                        -- backfill in batches
+-- deploy code that writes both columns and reads the old one
+-- deploy code that reads the new one
+ALTER TABLE orders DROP COLUMN total;               -- contract
+```
+1. Add the new column as nullable first; never add NOT NULL to a big table in one step.
+2. Dual-write for one release cycle so both readers stay true.
+3. Backfill in batches of 10,000 and watch replica lag between batches.
+4. Drop the old column in a later release, after the new one has served all reads.
+
+**Check yourself:** why do the expand and the contract belong in different releases?
+
+## 14. Elect a leader with a lease and fencing
+```python
+def leader_loop():
+    while True:
+        token = store.try_acquire("leader", ttl=10)
+        if token:
+            work(fencing_token=token)
+            store.renew("leader", ttl=10)
+        else:
+            sleep(5)
+```
+1. A lease expires when the leader stalls, but the old leader may wake still believing it leads.
+2. Every write carries its fencing token; storage rejects any token older than the highest it has seen.
+3. Renew at half the TTL and keep the lease shorter than the failover time you promise.
+4. Compare token numbers, never wall clocks, to decide who is stale.
+
+**Check yourself:** what exactly does storage check to reject the old leader?
+
+## 15. Turn an error budget into a release gate
+| Budget state | Release rule |
+|---|---|
+| Under 25% spent | Normal pace |
+| 25-75% spent | Canary only, no full rollout |
+| Over 75% spent | Bug fixes only until it recovers |
+
+1. 99.9% over 30 days on 2M requests leaves a budget of 2,000 failures.
+2. Burn rate beats percentages: spending a 30-day budget in one day predicts a miss.
+3. The gate runs automatically and is visible on the team dashboard, or it becomes a suggestion.
+4. Agree in advance who can override the freeze and what evidence they need.
+
+**Check yourself:** who may override the freeze, and how is that logged?

@@ -54,3 +54,17 @@ The read model lags, so show the user their own change from the write path.
 Expand the schema, write both forms, backfill, verify, switch reads, then remove the old form.
 
 **Use case:** a multi-tenant SaaS shares tables keyed by tenant and moves very large tenants to their own shard.
+
+## More use cases
+| Situation | Approach | Trade-off |
+|---|---|---|
+| Bank transfer | One relational transaction | Harder to shard |
+| Shopping cart | Key-value with expiry | Limited queries |
+| Sensor history | Partition by device and time | Cross-device queries cost more |
+
+
+## Dojo card
+- **Mental model:** One owner of truth per field.
+- **Estimation rule:** Bytes per row x rows x replicas, plus indexes.
+- **Trade-off:** Consistency vs latency.
+- **Illustrative failure and fix:** Replica lag hid a new order. Read own writes from primary.

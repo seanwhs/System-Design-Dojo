@@ -172,6 +172,12 @@ Redo any kata after applying one change, and say what breaks first.
 | p99 under 100 ms | Which hops can go? |
 | Data must stay in one country | Where do backups and logs live? |
 | Half the budget | Which guarantee do you relax? |
+| Agent in the loop: a model picks the tool call | What bounds each step, and who approves the risky ones? |
+| Audit everywhere: 7-year retention | What does every write cost, and what stays queryable cheaply? |
+| Offline first: flaky mobile networks | What queues on the device, and who resolves conflicting edits? |
+| Zero downtime mandated during migration | How do two schemas coexist, and how do you verify the switch? |
+| Peak 100x for 5 minutes | What is pre-provisioned, and what is shed or deferred? |
+| One engineer on call | Which services can one person diagnose at 03:00? |
 
 # Competing designs
 | Kata | Option A | Option B | Do not pick B when |
@@ -182,6 +188,14 @@ Redo any kata after applying one change, and say what breaks first.
 | Ticket booking | Conditional row update | Per-event queue | Contention is low |
 | Payments | Synchronous provider call | Outbox and worker | The user must have a final answer now |
 | Document assistant | Keyword search | Hybrid retrieval and model | Exact lookup is enough |
+| Video streaming | Fixed bitrate ladder for every title | Per-title encoding chosen on upload | The catalogue is small and mostly short clips |
+| Matching engine | One ordered book per symbol in memory | A distributed transactional store | Fills must confirm within 100 microseconds |
+| Ad serving | Retrieval at request time | Precomputed per-user candidate sets | Campaigns and budgets churn every minute |
+| Email sending | One shared IP pool | Dedicated IPs per large sender | Most senders are small and cannot warm an IP |
+| Social graph | Relational edges plus an adjacency cache | A graph database for traversals | Most queries are one or two hops at high rate |
+| Multiplayer game | Server-authoritative simulation | Client simulation with server validation | Results feed ranked ladders or prizes |
+| Game matchmaking | One global skill pool | Regional pools with latency buckets | The population is thin, so regional queues starve |
+| Semantic cache | Exact prompts only | Near matches above a similarity threshold | A near miss is worse than a cache miss |
 
 ## Design self-check
 Did you cover poison messages, hot partitions, schema evolution, idempotency, access control, restore testing and a cost ceiling? Score one point each, out of 7.
@@ -257,3 +271,179 @@ Did you cover poison messages, hot partitions, schema evolution, idempotency, ac
 **Design:** geohash or spatial index, filter then rank, replicate by region.
 **Failures:** dense cells are hotspots, so split them.
 **Trade-off:** index freshness against write cost.
+
+# Use case library II
+Six katas in full depth, then 22 quick ones. Numbers are assumptions to practise with.
+
+## 22. Video streaming (VOD)
+**Scope:** upload, transcode, publish, play. **Targets:** playback starts in under 2 seconds, rebuffering under 1%.
+**Numbers:** 1,000 uploads/hour at 2 GB is 2 TB/hour raw. 200M titles at 1 GB with 5 renditions each is 1 PB. 5M concurrent viewers at 2 Mbit/s is 10 Tbit/s of egress.
+**API:** `POST /uploads` returns signed URLs; `GET /videos/{id}/manifest`; `GET /videos/{id}/segments/{n}`.
+**Data:** `videos(id, owner, status, duration_s)`, `renditions(video_id, bitrate, path)`, `plays(video_id, user_id, position)`.
+```mermaid
+flowchart LR
+  U[Uploader] --> O[(Raw objects)] --> Q[[Transcode jobs]] --> T[Transcoders] --> P[(Renditions)]
+  V[Viewer] --> CDN --> M[Manifest service] --> P
+  V --> E[(Play events)] --> Rec[Recommendations]
+```
+**Deep dive:** the bitrate ladder is chosen per title, not one size for all: a talking head needs fewer renditions than a football match. Segments of 2 to 6 seconds let the player switch quality mid-stream. See [delivery](#/delivery).
+**Failures:** a transcoder dies, so jobs are leased and retried; only the manifest publish makes a title public.
+**Trade-off:** more renditions play smoother but cost encoding CPU and storage.
+
+## 23. Multiplayer game backend
+**Scope:** sessions, state sync, matchmaking, persistence. **Targets:** input to display under 100 ms, 30 ticks/s, no double-claimed rewards.
+**Numbers:** 2M concurrent players in 10-player matches is 200,000 live sessions; at 30 ticks/s that is 6M state updates/s.
+**API:** WebSocket `join {matchId, token}`; clients send inputs at 30 Hz; the server sends snapshots at 20 Hz.
+**Data:** match state lives in memory on the session host; `match_events(match_id, seq, tick, payload)` persists; `players(id, rating, rewards)`.
+```mermaid
+flowchart LR
+  C[Clients] <--> GW[Session gateway] --> S[Match simulation]
+  MM[Matchmaker] --> Pool[(Waiting pool)] --> S
+  S --> Log[[Match event log]] --> Snap[(Snapshots)]
+  Log --> AC[Anti-cheat replay] --> Rank[(Ratings)]
+```
+**Deep dive:** clients predict their own movement and reconcile against each authoritative snapshot, so 80 ms of delay feels instant. Clients send intent only; the server tick decides every hit, pickup and reward. See [realtime](#/realtime).
+**Trade-off:** server authority blocks most cheating but costs a fleet of simulation machines.
+
+## 24. Matching engine
+**Scope:** accept orders, match by price-time priority, publish fills. **Targets:** decision under 100 microseconds, zero lost orders during market hours.
+**Numbers:** 2B orders/day is 23,000/s average with 20x bursts at the open. At 500 B per event, the log is 1 TB/day.
+**API:** `NEW ORDER {symbol, side, qty, price, clOrdId}`; fills and rejects come back with a sequence number per session.
+**Data:** one in-memory book per symbol; append-only `events(seq, symbol, type, payload)`; snapshot at the close.
+```mermaid
+flowchart LR
+  G[Member gateways] --> Seq[Validating sequencer] --> Book[Book per symbol]
+  Book --> Log[[Append-only event log]]
+  Log --> MD[Market data publisher]
+  Log --> Snap[(End of day snapshot)]
+```
+**Deep dive:** one single-threaded book per symbol makes matching deterministic and replayable: a crash rebuilds the book by replaying the log to the last sequence number. See [consistency](#/consistency).
+**Failures:** a member gateway disconnect must not reorder its orders, so the sequencer holds the session sequence.
+**Trade-off:** single-threaded books are simple and ordered, but one hot symbol caps that core.
+
+## 25. Ad serving and attribution
+**Scope:** select ads, serve, count events, attribute conversions. **Targets:** decide within 100 ms at p99; daily spend within 5% of budget.
+**Numbers:** 100,000 ad requests/s; 5M active ads narrowed to hundreds per user; 1B events/day is about 11,600/s.
+**API:** `GET /serve?slot=1&userId=u`; `POST /events {impressionId, type}` with an idempotent impression ID.
+**Data:** `campaigns(id, budget, targeting, cpm)`, `impressions(impression_id, campaign_id, user_id, ts)`, `conversions(click_id, value, ts)`.
+```mermaid
+flowchart LR
+  R[Ad request] --> Ret[Candidate retrieval] --> Rank[Budget and CTR ranker] --> Res[Serve]
+  Ret --> Cands[(Per-user candidates)]
+  Res --> Ev[[Event stream]] --> Agg[Aggregator] --> Bill[(Budgets and attribution)]
+```
+**Failures:** clicks arrive late and duplicated, so aggregation is idempotent and reconciliation runs nightly against billing. See [pipelines](#/pipelines).
+**Trade-off:** fresher candidate sets lift CTR but cost more precompute per user.
+
+## 26. Email sending platform
+**Scope:** templated sends, scheduling, suppression, bounce handling. **Targets:** transactional mail delivered in under 5 seconds, marketing within an hour.
+**Numbers:** 40M emails/day is about 463/s; bounces and complaints add about 2% feedback events; the complaint rate must stay near 0.1%.
+**API:** `POST /send {template, recipient, params}`, `POST /unsubscribe {address}`, inbound webhooks for bounce and complaint events.
+**Data:** `messages(id, template, recipient, status)`, `suppression(address, reason, added_at)`.
+```mermaid
+flowchart LR
+  API --> V[Checks and rendering] --> Q[[Queues per class]] --> W[Senders] --> Pool[IP pools] --> ISP[Receivers]
+  ISP --> Hook[Feedback webhooks] --> Sup[(Suppression list)]
+  W --> Log[(Delivery events)] --> Rep[Reputation dashboard]
+```
+**Failures:** one tenant's spam poisons a shared IP, so risky classes get isolated pools. New IPs warm over weeks or receivers reject them. See [security](#/security).
+**Trade-off:** dedicated IPs protect large senders but starve small ones that cannot warm them.
+
+## 27. Social graph service
+**Scope:** follow, unfollow, friend lists, mutuals, degrees of separation. **Targets:** read p99 under 50 ms at 40,000 reads/s.
+**Numbers:** 500M users with 300 edges on average is 150B edges; at 16 B per edge in memory that is 2.4 TB across the fleet. Writes are about 5,000/s.
+**API:** `POST /follow {targetId}`, `GET /friends/{id}?cursor=`, `GET /mutuals/{a}/{b}`.
+**Data:** `edges(owner, target, created_at)` partitioned by owner, plus the reverse list for followers.
+```mermaid
+flowchart LR
+  FW[Follow writes] --> DB[(Edges partitioned by owner)] --> CDC[[Change feed]] --> Cache[(Adjacency cache)]
+  Q[Reads] --> Cache
+  Q --> Deep[Two-hop queries] --> DB
+```
+**Deep dive:** most questions are shallow: is A following B, list friends, count mutuals. Cache whole lists for ordinary accounts, page through celebrity lists, and keep the reverse index for follower counts.
+**Failures:** a celebrity follow storm lands on one shard, so split large owners. See [partitioning](#/partitioning).
+**Trade-off:** a graph database eases deep traversals, but shallow lookups at high rate favour cached lists.
+
+## 28. Core banking ledger: accrual and batch
+**Need:** nightly interest on 30M accounts; a 40-minute window means 12,500 accounts/s. **Design:** append-only entries plus a sharded accrual job that writes one dated row per account and resumes where it stopped. **Risk:** a rerun double-credits, so uniqueness on account and date, plus an end-of-run reconciliation.
+
+## 29. Credit scoring
+**Need:** score a loan application in under 2 seconds with reasons an auditor can read. **Design:** an online feature store feeding a versioned model that returns reason codes with the score. **Risk:** undocumented feature drift makes past decisions impossible to defend.
+
+## 30. KYC identity verification
+**Need:** verify 50,000 sign-ups a day against documents and watchlists. **Design:** risk-tier routing: auto-approve the clear majority, send the rest to human review with SLAs. **Risk:** a provider outage, so queue and fall back to bounded manual checks, never blanket approval.
+
+## 31. Insurance claims pipeline
+**Need:** move 500,000 claims a year through intake, assessment, payout and appeal. **Design:** a state machine per claim emitting events for letters, payments and fraud scoring. **Risk:** one stuck state blocks money, so every transition has a timeout and an owner.
+```mermaid
+stateDiagram-v2
+  Intake --> Assessing
+  Assessing --> Approved
+  Assessing --> Rejected
+  Approved --> Paid
+  Paid --> Appealed
+  Appealed --> Assessing
+```
+
+## 32. Telehealth consults
+**Need:** 20,000 video consults a day with booking, calls and prescriptions. **Design:** scheduling service, WebRTC media with TURN fallback, e-prescriptions routed to pharmacy partners. **Risk:** a dropped call mid-consult, so rejoin links and clinical notes survive the session.
+
+## 33. Pharmacy e-prescriptions
+**Need:** 100,000 prescriptions a day flowing from prescriber to pharmacy, legally binding. **Design:** signed prescription messages through a national gateway with per-item status tracking. **Risk:** duplicate dispensing, so each item is consumable exactly once.
+
+## 34. Hospital OR scheduling
+**Need:** fill 40 operating theatres across 12 specialities with utilisation above 75%. **Design:** rule-based slot booking plus a weekly optimiser pass over the elective waiting list. **Risk:** emergencies reshape the day, so reserved emergency slots are re-planned around first.
+
+## 35. Government tax filing
+**Need:** 3M returns in the last 24 hours of the deadline, each receipted. **Design:** queue arrivals, validate against per-year rule packs, issue signed receipts idempotently. **Risk:** failure at 23:00 is national news, so shed everything except submission and receipt.
+
+## 36. EV charging network
+**Need:** 50,000 chargers start sessions even when the cloud is unreachable. **Design:** chargers cache tariffs and limits locally; sessions reconcile to the cloud on reconnect. **Risk:** offline abuse, so local caps bound energy and duration per session.
+
+## 37. Fleet telematics
+**Need:** 500,000 vehicles reporting every 30 seconds, about 17,000 messages/s. **Design:** ingest into a partitioned log by vehicle, downsample for dashboards, keep raw for 30 days. **Risk:** a firmware rollout storms the fleet, so stage it by cohort.
+
+## 38. Parcel routing and last mile
+**Need:** 100,000 driver routes rebuilt nightly, with 10% same-day changes. **Design:** a nightly optimiser sets the route; an event feed re-sequences stops for traffic and cancellations. **Risk:** a driver going offline redistributes stops, so reassignment runs in minutes.
+```mermaid
+flowchart LR
+  Opt[Night optimiser] --> App[Driver app resequences]
+  Ev[[Traffic and cancellations]] --> App
+```
+
+## 39. Warehouse picking
+**Need:** 20,000 order lines an hour picked by 300 pickers. **Design:** a pick-task queue batches nearby picks per zone; each scan confirms one step. **Risk:** a stuck task blocks an aisle, so tasks are leased and reassignable.
+
+## 40. Live streaming with chat
+**Need:** 500,000 concurrent viewers and 80,000 chat messages/s at a final. **Design:** one fan-out channel per room with server-side throttling and slow mode. **Risk:** spam raids, so rate limits and filtering run before broadcast.
+```mermaid
+flowchart LR
+  Msg[Chat messages] --> F[Throttle and filter] --> Room[[Room channel]] --> V[Viewers]
+```
+
+## 41. Podcast platform
+**Need:** 100,000 episodes and 5M listens a day with feeds that update on publish. **Design:** RSS-style feeds per show, audio behind a CDN, play events into analytics. **Risk:** a long feed TTL hides new episodes, so purge caches on publish.
+
+## 42. Photo library with face grouping
+**Need:** group faces across 400M photos so users can name their people. **Design:** detect, embed and cluster offline, then link clusters to named people with confirmation. **Risk:** wrong groupings break trust and privacy, so clusters stay private and split easily.
+
+## 43. Game matchmaking
+**Need:** 200,000 queued players into fair 10-player matches within 90 seconds. **Design:** skill and latency buckets that widen with wait time. **Risk:** thin populations starve regional pools, so widen regions before widening skill bands.
+
+## 44. Agent evaluation platform
+**Need:** 200 scenario tests gate every model release, including tool use. **Design:** a versioned scenario set, sandboxed tool doubles, scored runs with recorded model and prompt versions. **Risk:** nondeterminism hides regressions, so compare score distributions, not single runs.
+
+## 45. LLM fine-tune pipeline
+**Need:** weekly fine-tunes on 2M labelled examples for under $15,000 a run. **Design:** deduplicated dataset builds, checkpointed training, eval gates before promotion. **Risk:** a silently changed dataset shifts behaviour, so datasets are versioned and hashed.
+
+## 46. Semantic cache service
+**Need:** cut LLM spend 30% on 5,000 requests/s of repeated questions. **Design:** embedding lookup with a similarity threshold, scoped by tenant and document version. **Risk:** a near match returns a wrong answer, so critical routes demand exact hits.
+
+## 47. E-signature service
+**Need:** 1M signed documents a month with proof of who signed which bytes. **Design:** hash the document version into an audit trail, sign with a certificate, timestamp every event. **Risk:** a tampered template, so templates are versioned and the hash binds the exact bytes.
+
+## 48. Expense approvals
+**Need:** 100,000 expense reports a month through policy checks and 3-day approval SLAs. **Design:** a rules engine pre-checks receipts; approvals route by amount and org chart. **Risk:** an approver on holiday stalls the chain, so delegation and reminders fire automatically.
+
+## 49. Support desk with SLA
+**Need:** 20,000 tickets a day with first response in 15 minutes for paid plans. **Design:** a router with per-plan deadlines that escalates before breach, over one customer timeline. **Risk:** a mid-flight plan downgrade changes the SLA, so capture the deadline at creation.

@@ -1,29 +1,6 @@
 import { useEffect, useState } from 'react'
+import { incidents } from './incidents'
 import { Button, Card } from './ui'
-// [alert, choices (first is correct), lesson]
-const incidents: [string, string[], string][] = [
-  ['Database CPU 100% after a product went viral', ['Cache the product page', 'Restart the database', 'Add more app servers'], 'Absorb repeated reads first.'],
-  ['Customers report double charges', ['Enforce idempotency keys', 'Shorten timeouts', 'Add a replica'], 'Retries must be harmless.'],
-  ['Checkout hangs while recommendations are slow', ['Time out and show popular items', 'Wait longer', 'Restart checkout'], 'Optional features must not block payment.'],
-  ['Error rate jumps right after a release', ['Roll back', 'Debug in production', 'Scale out'], 'Mitigate before diagnosing.'],
-  ['Queue age is climbing steadily', ['Add consumers or slow producers', 'Delete the queue', 'Raise retention only'], 'A queue only buys time.'],
-  ['One shard is far hotter than the rest', ['Split or replicate the hot key', 'Add shards and keep the key', 'Lower the TTL'], 'Skew is a key problem.'],
-  ['A secret was pushed to a public repository', ['Revoke and rotate it', 'Delete the commit only', 'Make a note'], 'Assume it was copied.'],
-  ['Cache restarts and the database is swamped', ['Shed load and warm gradually', 'Retry everything', 'Turn off timeouts'], 'Protect the source of truth.'],
-  ['The chatbot quotes a document the user cannot open', ['Filter permissions at retrieval', 'Ask the model to be discreet', 'Lower temperature'], 'Never give the model forbidden text.'],
-  ['Finance and sales report different revenue', ['Agree one owned definition', 'Add another dashboard', 'Run reports more often'], 'Truth needs an owner.'],
-  ['A stolen laptop still reaches internal tools', ['Revoke sessions and require device checks', 'Trust the VPN', 'Rename the server'], 'Verify every request.'],
-  ['One plug-in crashes the whole billing core', ['Isolate plug-ins', 'Add more plug-ins', 'Remove the logs'], 'Contain extension failures.'],
-  ['A config file doubles in size and proxies everywhere start crashing', ['Restore the last good file and halt distribution', 'Add more proxies', 'Assume an attack and block traffic'], 'Validate generated config like user input.'],
-  ['A DNS record for a core endpoint is suddenly empty', ['Restore the record and pause the automation', 'Restart every client', 'Add more database nodes'], 'Automation needs a manual override.'],
-  ['A popular cache key expires and thousands of requests miss at once', ['Coalesce requests and refresh early', 'Shorten the TTL', 'Delete the cache'], 'Prevent the stampede.'],
-  ['A TLS certificate expires at midnight', ['Renew, deploy and automate expiry alerts', 'Disable verification', 'Use plain HTTP'], 'Expiry is a predictable outage.'],
-  ['A tool description from a new plug-in tells the agent to read secret files', ['Disable the server and review its access', 'Trust it, it is documentation', 'Add a longer prompt'], 'Tool metadata is untrusted input.'],
-  ['A zone goes dark', ['Shift traffic to healthy zones', 'Wait it out', 'Deploy a new feature'], 'Redundancy needs a tested switch.'],
-  ['LLM replies queue up as prompts grow longer', ['Cap tokens and bound the queue', 'Remove all timeouts', 'Retry every request'], 'Tokens are the unit of load.'],
-  ['An agent keeps calling the same tool in a loop', ['Stop it with step and spend limits', 'Give it more tools', 'Raise the token limit'], 'Autonomy needs bounds.'],
-  ['A retrieved web page tells the agent to email customer data', ['Block the action by policy outside the model', 'Ask the model to ignore it', 'Use a larger model'], 'Content is not authority.'],
-  ['A bad migration wiped a table in every replica', ['Restore from a point-in-time backup', 'Fail over to a replica', 'Restart the database'], 'Replicas copy mistakes.']]
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5)
 const deal = () => shuffle(incidents).map(([q, c, why]) => ({ q, right: c[0], choices: shuffle(c), why }))
 export default function Incident({ active = true }: { active?: boolean }) {

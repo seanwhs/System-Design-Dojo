@@ -15,7 +15,7 @@ Learners can estimate load, draw a design, find its failure modes and defend a t
 | 16:00 | Team design and review |
 
 # Tools for class
-Use the Availability calculator for the reliability block, the Trade-offs and Investigation games for team debate, and Flashcards for the recap.
+Use the calculator tabs (Estimate, SLO budget, Queueing, Sharding, LLM cost) for the sizing blocks, the Trade-offs, Investigation, Error budget and Design duel games for team debate, and Flashcards for the recap.
 
 # Facilitation
 Ask "what breaks first?" and "what did you give up?" Change one requirement halfway through.

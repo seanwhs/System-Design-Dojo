@@ -1,6 +1,6 @@
 export const parts = { server: { name: 'App server', cost: 100, max: 15 }, cache: { name: 'Cache tier', cost: 150, max: 2 }, replica: { name: 'Read replica', cost: 120, max: 5 }, queue: { name: 'Write queue', cost: 150, max: 2 }, cdn: { name: 'CDN', cost: 200, max: 1 } }
 export type Build = Record<keyof typeof parts, number>
-export const waves = [[800, 100, 300], [2500, 200, 600], [6000, 500, 1000], [12000, 900, 1500], [20000, 2000, 2000], [30000,2200,2300], [45000,2400,2600], [40000,4800,2600], [12000,1500,1700,1], [45000,3000,2800]]
+export const waves = [[800, 100, 300], [2500, 200, 600], [6000, 500, 1000], [12000, 900, 1500], [20000, 2000, 2000], [30000,2200,2300], [45000,2400,2600], [40000,4800,2600], [12000,1500,1700,1], [45000,3000,2800], [40000,4000,2400], [8000,600,800], [12500,2500,1600,1], [41000,5000,2500]]
 export const cost = (b: Build) => (Object.keys(parts) as (keyof Build)[]).reduce((sum, k) => sum + (b[k] ?? 0) * parts[k].cost, 0)
 // [used, capacity] per tier. A fourth wave value of 1 means the cache is down.
 export function loads(b: Build, [reads, writes, , cold]: number[]) {
@@ -28,7 +28,13 @@ export const measure = (d: Design) => {
 export const scenarios = [
   { name: 'Internal tool', p99: 500, cost: 1500, rpo: 3600, rto: 240, ops: 2 },
   { name: 'Online shop', p99: 180, cost: 3500, rpo: 60, rto: 30, ops: 6 },
-  { name: 'Payments', p99: 250, cost: 5000, rpo: 5, rto: 5, ops: 8 }]
+  { name: 'Payments', p99: 250, cost: 5000, rpo: 5, rto: 5, ops: 8 },
+  { name: 'News site', p99: 350, cost: 2000, rpo: 3600, rto: 240, ops: 3 },
+  { name: 'Analytics warehouse', p99: 400, cost: 2800, rpo: 3600, rto: 30, ops: 4 },
+  { name: 'Chat service', p99: 150, cost: 4600, rpo: 5, rto: 5, ops: 8 },
+  { name: 'IoT ingest', p99: 300, cost: 3000, rpo: 60, rto: 30, ops: 6 },
+  { name: 'Search API', p99: 100, cost: 4600, rpo: 3600, rto: 240, ops: 7 },
+  { name: 'Nightly reports', p99: 380, cost: 1300, rpo: 3600, rto: 240, ops: 2 }]
 export const missed = (d: Design, s: typeof scenarios[number]) => (['p99', 'cost', 'rpo', 'rto', 'ops'] as const).filter(k => measure(d)[k] > s[k])
 
 export function estimate(daily: number, peak: number, bytes: number, writePct: number, days: number, hitPct: number) {
@@ -50,4 +56,85 @@ export function sprintQuestion(rand = Math.random) {
     : [`${n},000 reads/s with a 90% cache hit ratio. Database reads per second?`, n * 100, '/s']
   const options = [answer / 10, answer, answer * 10].map(v => `${Number(v.toFixed(1)).toLocaleString('en-US')}${unit}`)
   return { text: String(text), right: options[1], options: options.sort(() => rand() - 0.5) }
+}
+
+// ---- v2 calculators ----
+
+// Error budget: what a target really allows over a 30-day window.
+export function slo(targetPercent: number, requestsPer30d: number) {
+  const bad = Math.max(0, 1 - targetPercent / 100)
+  return {
+    budgetRequests: Math.round(requestsPer30d * bad),
+    budgetMinutes: bad * 30 * 24 * 60,
+    goodMinutesPerDay: (1 - bad) * 24 * 60 }
+}
+
+// Queueing delay for a shared pool (Erlang C, an approximation for teaching).
+export function queueWait(lambda: number, s: number, c: number) {
+  const a = lambda * s // offered load in servers
+  if (a >= c) return { rho: a / c, waitSeconds: Infinity, p99WaitSeconds: Infinity, inQueue: Infinity }
+  let sum = 1, term = 1
+  for (let k = 1; k < c; k++) { term *= a / k; sum += term } // sum a^k/k! for k < c
+  let top = a
+  for (let k = 2; k <= c; k++) top *= a / k // a^c / c!
+  const erlangC = (top / (1 - a / c)) / (sum + top / (1 - a / c))
+  const waitSeconds = erlangC * s / (c - a)
+  return {
+    rho: a / c,
+    waitSeconds,
+    p99WaitSeconds: waitSeconds + Math.log(100) * s / (c - a),
+    inQueue: lambda * waitSeconds }
+}
+
+// How many shards a table needs after growth, and what each carries.
+export function sharding(rows: number, rowBytes: number, growthRowsPerDay: number, days: number, targetShardGb: number, replicas: number) {
+  const futureRows = rows + growthRowsPerDay * days
+  const totalBytes = futureRows * rowBytes
+  const shards = Math.max(1, Math.ceil(totalBytes / (targetShardGb * 1e9)))
+  return {
+    totalGb: totalBytes / 1e9,
+    shards,
+    perShardGb: totalBytes / shards / 1e9,
+    shardCountWithReplicas: shards * Math.max(1, replicas) }
+}
+
+// What a model bill looks like, including a prompt-cache discount.
+export function llmCost(reqsPerDay: number, inTok: number, outTok: number, inPrice: number, outPrice: number, cacheHitPct = 0, cachedInPrice = inPrice / 2) {
+  const hit = Math.min(100, Math.max(0, cacheHitPct)) / 100
+  const daily = reqsPerDay * (inTok * ((1 - hit) * inPrice + hit * cachedInPrice) + outTok * outPrice) / 1e6
+  return { daily, monthly: daily * 30, perRequest: reqsPerDay ? daily / reqsPerDay : 0 }
+}
+
+// ---- error budget game ----
+
+// 99.9% over 30 days is 43 minutes of budget.
+export const BUDGET_TOTAL = 43
+export type BudgetAction = 'ship' | 'risky' | 'harden' | 'pause'
+export type BudgetState = { day: number; features: number; spent: number; risk: number; log: string[]; over: boolean }
+export const budgetFresh = (): BudgetState => ({ day: 0, features: 0, spent: 0, risk: 0, log: [], over: false })
+
+// One day of the month. Reliability debt raises the chance of an incident.
+export function budgetStep(s: BudgetState, action: BudgetAction, rand: () => number = Math.random): BudgetState {
+  if (s.over) return s
+  const d: BudgetState = { day: s.day + 1, features: s.features, spent: s.spent, risk: s.risk, log: [...s.log], over: false }
+  let p = 0.05 + d.risk * 0.03
+  if (action === 'ship') { d.features += 1; d.risk += 1; d.log.push('Shipped a feature carefully.') }
+  else if (action === 'risky') { d.features += 2; d.risk += 3; p += d.risk * 0.05; d.log.push('Shipped fast, skipped the checks.') }
+  else if (action === 'harden') { d.risk = Math.max(0, d.risk - 2); d.log.push('Paid down reliability debt.') }
+  else d.log.push('Held deploys for the day.')
+  if (rand() < p) {
+    const min = 3 + Math.floor(rand() * 12)
+    d.spent += min
+    d.log.push(`Incident: ${min} min of error budget gone.`)
+  }
+  d.over = d.spent >= BUDGET_TOTAL || d.day >= 30
+  return d
+}
+
+export function budgetGrade(s: BudgetState): string {
+  if (s.spent >= BUDGET_TOTAL) return 'C: the budget ran out before the month did.'
+  if (s.features >= 8 && s.spent <= 25) return 'S: shipped a lot and kept the budget. Rare.'
+  if (s.features >= 6 && s.spent <= 34) return 'A: shipped well with headroom left.'
+  if (s.features >= 4) return 'B: shipped something and kept some headroom.'
+  return 'C: little shipped, or little budget left.'
 }

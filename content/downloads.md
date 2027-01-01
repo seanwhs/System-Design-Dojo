@@ -9,3 +9,4 @@
 - [trainer-guide.pdf](downloads/trainer-guide.pdf)
 - [workbook.docx](downloads/workbook.docx)
 - [workbook.pdf](downloads/workbook.pdf)
+- [scorecard.pdf](downloads/scorecard.pdf) and [scorecard.docx](downloads/scorecard.docx)

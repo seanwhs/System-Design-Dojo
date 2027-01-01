@@ -9,16 +9,31 @@ npm run dev
 Production preview: `npm run build && npx vite preview`
 
 ## Features
-Lessons with diagrams and search, reference architectures, use cases, a case book of real incidents, tutorials, quiz, flashcards, four game modes, estimate and availability calculators, progress saved in the browser, and downloadable guides.
+48 lessons with diagrams, deep-dive views and search, reference architectures, a 49-use-case library, a casebook of real incidents, 12 hands-on tutorials, a ~120-term glossary, role-based learning paths, 250+ quiz questions, flashcards, five calculators (estimate, SLO budget, queueing, sharding, LLM cost), seven game modes, belt progress saved in the browser, and downloadable guides.
+
+### The games
+| Mode | Skill |
+|---|---|
+| Trade-offs | Meet latency, cost, RPO/RTO and ops limits for nine scenarios |
+| Investigation | Multi-step incident triage across five cases |
+| On-call | 60 one-line incidents against the clock |
+| Traffic | Survive 14 load waves on a budget, including cache outages |
+| Sprint | Timed estimation drills |
+| Error budget | Ship features for 30 days without exhausting 43 minutes |
+| Design duel | Pick the better design and learn the deciding trade-off |
+
+### Belt system
+One point per completed lesson; three for scoring 2,500 in Traffic; three for 8/10 in Sprint. White (0), Yellow (6), Orange (12), Green (20), Blue (28), Brown (36), Black (44).
 
 ## Layout
 - `website/public/content/`: lessons (Markdown)
-- `website/src/`: React app and quiz data
+- `website/src/`: React app, quiz data, game data (`incidents.ts`, `duels.ts`, `investigations.ts`) and pure game logic (`logic.ts`, kept JSX-free so tests can import it)
 - `website/public/downloads/`: generated documents and checksums
 - `src/`: workbook and guide sources
+- `website/test/`: content, drift and logic tests
 
 ## Adding a lesson or kata
-A topic page ends with `## Dojo card`; register new pages in `website/src/main.tsx` and `scripts/downloads.mjs`. A kata states scope, numbers, design, failures and trade-off. Run `npm test`.
+A topic page ends with `## Dojo card`; register new pages in `website/src/main.tsx` (pages map and a stage) and in the book order inside `scripts/downloads.mjs`. A kata states scope, numbers, design, failures and trade-off. Run `npm test`; it checks Dojo cards, link resolution, page registration, quiz shape, balance and uniqueness, and the data files behind the games.
 
 ## Regenerate downloads
 Needs Node 22, Pandoc and LibreOffice. In `website/`:
@@ -28,5 +43,6 @@ cd public/downloads
 soffice --headless --convert-to pdf *.docx *.pptx
 sha256sum *.docx *.pptx *.pdf > SHA256SUMS
 ```
+The drift test compares `SOURCES.sha256` with a hash of the markdown and quiz sources, so any content change requires regenerating both files.
 ## Publish
 Push to `main` with Pages Source set to GitHub Actions.

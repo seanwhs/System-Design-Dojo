@@ -19,6 +19,127 @@
 | **SLO** | The reliability target you commit to measuring |
 | **Token** | The unit of text a language model processes |
 
+## More terms
+
+| Term | Plain meaning |
+|---|---|
+| **ACID** | Transactions that keep data valid even when they fail midway |
+| **ANN** | Approximate nearest neighbour search: fast vector matching that may miss the closest match |
+| **Autoscaling** | Adding or removing servers automatically to match load |
+| **Backfill** | Filling old data into a new pipeline after it is live |
+| **Blue-green** | Two identical environments; switch traffic between them |
+| **Bloom filter** | A small structure that quickly says "definitely not stored here" |
+| **Bucketing** | Grouping values into fixed ranges to summarise or route them |
+| **Bulkhead** | Isolating resources so one failure cannot sink the whole ship |
+| **Canary** | Releasing to a small share of users first |
+| **CDC** | Change data capture: streaming every row change out of a database |
+| **Chaos engineering** | Injecting failures on purpose to prove the system survives |
+| **Checkpointing** | Saving progress so a restart resumes instead of starting over |
+| **Chunking** | Splitting documents into pieces for search or retrieval |
+| **Clock skew** | Different servers disagreeing about what time it is |
+| **Consensus** | Nodes agreeing on one value despite failures |
+| **Connection pool** | A small set of reusable database connections shared by many requests |
+| **Control plane** | The part that configures and manages, not the part that serves users |
+| **Correlation id** | A tag that follows one request across many services |
+| **CRDT** | A data type that merges edits from many nodes without conflicts |
+| **Cursor pagination** | Fetching the next page from a pointer, not from an offset number |
+| **Data lake** | A store of raw data in many formats, organised for later analysis |
+| **Deadlock** | Two tasks each holding what the other needs, so neither moves |
+| **Deduplication** | Recording an identifier so repeated work happens once |
+| **Delta encoding** | Storing changes between versions instead of full copies |
+| **Dirty read** | Reading data another transaction has written but not committed |
+| **DNS** | The directory that turns names like example.com into IP addresses |
+| **Downsample** | Keep summaries of old metrics, not every raw point |
+| **Dual write** | Writing to two systems separately, a common source of drift |
+| **Egress** | Data leaving your provider's network, usually billed per GB |
+| **Erasure coding** | Rebuilding lost data from fragments, cheaper than full copies |
+| **Event sourcing** | Storing every change as an event and rebuilding state from them |
+| **Failover** | Switching to a standby when the primary fails |
+| **Fan-out** | Delivering one event to many recipients or queues |
+| **Feature flag** | A switch that turns behaviour on or off without a deploy |
+| **Gossip protocol** | Nodes spread state by chatting with random peers |
+| **Graceful degradation** | Losing features in a planned order instead of dying all at once |
+| **Headroom** | Spare capacity kept for spikes and failures |
+| **Heartbeat** | A regular "I am alive" signal between nodes |
+| **HPA** | Horizontal pod autoscaler: Kubernetes adding more pods under load |
+| **Hybrid search** | Combining keyword and vector search for better retrieval |
+| **Index** | A structure that makes lookups fast, at a cost to writes and space |
+| **Jitter** | Randomness added to timing so work does not arrive in sync |
+| **Kubernetes** | A system that schedules and restarts containers across servers |
+| **Leader lease** | Time-limited leadership that expires if the leader stalls |
+| **Load shedding** | Refusing new work early to protect what is already running |
+| **Lock contention** | Waiting time caused by many tasks fighting over one lock |
+| **Log-structured merge** | A storage design that writes fast and rewrites in the background |
+| **Materialised view** | A saved query result, kept up to date for fast reads |
+| **Message broker** | A middleman that stores and forwards messages between services |
+| **Metrics cardinality** | How many unique series your labels create |
+| **Mutual TLS** | Both sides of a connection show certificates to each other |
+| **N+1 queries** | One query, then one per item: the classic hidden slowness |
+| **Optimistic concurrency** | Read, write, and fail if someone changed it first |
+| **Outbox pattern** | Commit your event in the same transaction as your data, relay it later |
+| **p95** | The time within which 95% of requests finish |
+| **Poison message** | A message that crashes every consumer that touches it |
+| **Provisioned concurrency** | Pre-warmed serverless instances you pay for whether used or not |
+| **Proxy** | A middle server that forwards requests |
+| **Raft** | The most-used consensus algorithm, built to be understandable |
+| **Rate limiter** | A cap on how many requests a client may make per window |
+| **Read amplification** | One logical read causing many physical reads |
+| **Read replica** | A copy of a database that serves reads and lags slightly |
+| **Reconciliation** | A job that compares two systems and repairs the differences |
+| **Red herring** | A clue that looks relevant but wastes investigation time |
+| **Residency** | Keeping data inside the country or region the law requires |
+| **Retry amplification** | Layers of retries multiplying into a storm |
+| **Retry budget** | A cap on total retries so failures cannot be multiplied |
+| **Rollback** | Returning to the last known good version |
+| **Row-level security** | The database itself hides rows the user must not see |
+| **Saga** | A long transaction as local steps, each with a compensating action |
+| **Sampling** | Keeping a fraction of traces to control cost |
+| **Schema registry** | The shared contract for event formats, with compatibility rules |
+| **Sequence number** | A rising number that orders events and detects gaps |
+| **Service mesh** | A sidecar layer handling retries, TLS and routing for services |
+| **Session affinity** | Routing a user back to the same server each time |
+| **Shadow traffic** | Copying real requests to a new system without returning answers |
+| **Shard** | A horizontal slice of data on its own node |
+| **Sidecar** | A helper container attached to each service instance |
+| **SLA** | The reliability promise with consequences, usually money |
+| **SLI** | The measured signal your SLO is computed from |
+| **Smoke test** | A quick pass/fail check after every deploy |
+| **Snapshot** | A frozen, restorable copy of a dataset at a point in time |
+| **Sticky session** | Sending a user to the same server, a scaling liability |
+| **Sync vs async** | Waiting for the answer versus continuing without it |
+| **Throttling** | Deliberately slowing or rejecting clients over their allowance |
+| **Time-to-live** | How long a record stays valid before expiring |
+| **Token bucket** | Refill tokens at a rate; each request costs one |
+| **Trace** | The recorded path of one request through every span |
+| **Two-phase commit** | Prepare, then commit, so multiple stores agree atomically |
+| **Vector index** | A structure that finds similar embeddings quickly |
+| **Version pinning** | Fixing dependency versions so builds are reproducible |
+| **Warm cache** | Pre-filling a cache before traffic arrives |
+| **Watermark** | A marker saying "all events before this time have arrived" |
+| **Webhook** | An HTTP call that pushes an event to another system |
+| **Write amplification** | One logical write causing many physical writes |
+| **Zero-downtime migration** | A schema change done in expand, backfill and contract steps |
+
+## AI and GenAI terms
+
+| Term | Plain meaning |
+|---|---|
+| **Context window** | How much text a model can consider at once, measured in tokens |
+| **System prompt** | The standing instructions that shape every reply |
+| **Embedding** | A list of numbers that captures a text's meaning for similarity search |
+| **RAG** | Retrieval-augmented generation: fetch documents first, then answer from them |
+| **Prompt injection** | Text that hijacks a model's instructions, treating content as commands |
+| **Temperature** | A dial for randomness: low is predictable, high is creative |
+| **Fine-tuning** | Extra training that bakes a behaviour into the model |
+| **Distillation** | Training a small cheap model to imitate a big one |
+| **Quantisation** | Storing model weights in fewer bits to cut memory and cost |
+| **Prefix caching** | Reusing computed state for the shared start of many prompts |
+| **Inference** | Running the trained model to produce output |
+| **Tool calling** | The model asking your code to run a function with arguments |
+| **Hallucination** | A confident answer that is simply wrong |
+| **Grounding** | Tying answers to retrieved, checkable sources |
+| **Eval** | A test set with known good answers, run before and after changes |
+
 ## Dojo card
 - **Mental model:** Shared words make shorter design reviews.
 - **Practice:** Cover one column and explain the other aloud.
