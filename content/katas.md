@@ -447,3 +447,199 @@ flowchart LR
 
 ## 49. Support desk with SLA
 **Need:** 20,000 tickets a day with first response in 15 minutes for paid plans. **Design:** a router with per-plan deadlines that escalates before breach, over one customer timeline. **Risk:** a mid-flight plan downgrade changes the SLA, so capture the deadline at creation.
+
+# Use case library III
+Twelve more katas in full depth. Numbers are assumptions to practise with.
+
+## 50. Distributed job scheduler
+**Scope:** submit jobs with schedules, run each due instance exactly once, retry failures, record outcomes.
+**Targets:** a job starts within 5 seconds of its due time and never runs twice.
+**Numbers:** 2M scheduled jobs, 5,000 due per second at peak. A 30-second lease per batch lets one coordinator cover about 150,000 starts a minute.
+**API:** `POST /jobs {cron, task, idempotencyKey}`, `GET /jobs/{id}/runs`, `POST /runs/{id}/heartbeat`.
+**Data:** `jobs(id, cron, task, enabled)` and `runs(job_id, due_at, state, worker, lease_until)` with a unique index on job and due time.
+```mermaid
+flowchart LR
+  Sub[Submitter] --> API --> DB[(Jobs and runs)]
+  Poll[Shard pollers] --> DB --> Q[[Due runs]] --> W[Workers] --> HB[Heartbeats] --> DB
+  W --> F[[Failed runs]] --> DB
+```
+**Deep dive:** shard jobs by hash and lease each shard to one poller, so claim contention stays local. The unique index on job and due time is what prevents double fires; worker discipline is not. See [scheduling](#/scheduling).
+**Failures:** a worker dies mid-run, so its lease expires and another worker claims the run; tasks must be idempotent. Coordinator clock skew moves starts by seconds, so due times compare against one time source. See [time](#/time).
+**Trade-off:** pushing work at due time has lower latency, but polling absorbs bursts and restarts without a push fabric.
+
+## 51. Stadium seat booking
+**Scope:** browse a seat map, hold seats, pay, release expired holds.
+**Targets:** no seat sold twice, even at 2,000 bookings/s.
+**Numbers:** 80,000 seats on sale to 2M queued fans, admission throttled to 2,000/s. The full seat state is 80 MB at 1 KB per seat.
+**API:** `POST /holds {eventId, seatIds}`, `POST /orders {holdId, paymentKey}`, `DELETE /holds/{id}`.
+**Data:** `seats(event_id, seat_id, status, hold_id, expires_at)` partitioned by event; one row per seat.
+```mermaid
+flowchart LR
+  Crowd[Waiting room] --> Adm[Admission control] --> API --> DB[(Seats by event)]
+  API --> Pay[Payment provider]
+  API --> Map[(Seat map cache)]
+```
+**Deep dive:** contention is per seat, not per event: a conditional UPDATE that flips status from free to held admits thousands of buyers a second because rows never collide. The cached map only renders the page; the database row decides who wins. See [txns](#/txns).
+**Failures:** payment may succeed after the hold expires, so the confirm step re-checks the row and refunds on loss. Expired holds release seats for resale within 10 minutes.
+**Trade-off:** holds add friction for slow buyers, but overselling refunds cost more than every expired hold combined.
+
+## 52. Collaborative document editor
+**Scope:** concurrent typing, presence, version history, offline edits that merge cleanly.
+**Targets:** a keystroke reaches peers in under 100 ms; concurrent edits merge without loss.
+**Numbers:** 50,000 live documents, up to 20 editors on the largest. About 200 ops/s per document at 200 B per op, so the op log grows 4 KB/s worst case.
+**API:** WebSocket `op {docId, clientSeq, type, pos, text}`; `GET /docs/{id}/ops?after=seq` to catch up.
+**Data:** append-only `ops(doc_id, seq, op)`; `snapshots(doc_id, version, state)` every 500 ops.
+```mermaid
+flowchart LR
+  A[Editor A] <--> GW[WebSocket gateway] --> Seq[Op sequencer] --> Log[(Op log)]
+  Seq --> Cast[Broadcast to peers] --> B[Editor B]
+  Log --> Snap[(Snapshot every 500 ops)]
+```
+**Deep dive:** one sequencer per document gives a total order; CRDT merge makes concurrent edits deterministic without asking the sequencer. Clients resume from their last seen seq, so a reconnect costs milliseconds, not a full resync. See [crdts](#/crdts).
+**Failures:** a client offline for an hour replays ops from its last seq. Permission revoked mid-session drops the socket within 5 seconds and the server rejects any op that still arrives.
+**Trade-off:** a CRDT merges offline edits for days but doubles the metadata carried per op.
+
+## 53. Double-entry payments ledger
+**Scope:** post transfers, hold funds, query balances, reconcile against banks.
+**Targets:** every transaction sums to zero; a balance query returns in under 50 ms.
+**Numbers:** 50M transactions/day is about 580/s, 6,000 at peak. At 100 B per entry and 4 entries per transfer, the ledger adds about 7 GB a year.
+**API:** `POST /transfers {from, to, amount, key}`; `GET /accounts/{id}/balance`.
+**Data:** append-only `entries(txn_id, account, direction, amount_cents, posted_at)`; `accounts(id, currency)`. Debits equal credits in every transaction.
+```mermaid
+flowchart LR
+  Client --> API --> DB[(Append-only entries)]
+  API --> Out[[Outbox]] --> Settle[Settlement worker] --> Bank[Bank rails]
+  Rec[Reconciler] --> Bank
+  Rec --> DB
+```
+**Deep dive:** balances are a projection over entries, rebuilt or materialised per account; correctness lives in the append-only entries, never in a mutable balance column. Idempotency keys make a repeated transfer post once. See [payments](#/payments).
+**Failures:** a crash between the bank debit and the local posting is repaired by reconciliation, not by guessing. A duplicate webhook is deduplicated by key.
+**Trade-off:** append-only entries are auditable and crash-safe, but balance queries need a projection to stay fast.
+
+## 54. Feature-flag service
+**Scope:** create flags, target by user or percentage, evaluate in-process, kill any flag instantly.
+**Targets:** evaluation under 5 ms with no network hop; a change live fleet-wide in 10 seconds.
+**Numbers:** 200 flags with 5,000 targeting rules; a compiled snapshot is 2 MB, so 100,000 processes hold copies at 20 GB total.
+**API:** `PUT /flags/{key}`; evaluation normally runs inside the SDK, with `GET /flags/{key}/evaluate?user=u` as the fallback.
+**Data:** `flags(key, state, rules, version)` and `audits(flag, actor, old_state, new_state)`.
+```mermaid
+flowchart LR
+  Dev[Console] --> API --> DB[(Flags and audit)]
+  API --> B[Snapshot builder] --> Sign[Version and sign]
+  Sign --> Dist[Config distribution] --> SDK[SDKs in services]
+```
+**Deep dive:** evaluation runs in the SDK from a versioned snapshot, so the flag service being down never blocks a deploy or a rollout. The service only publishes snapshots and audits who changed what.
+**Failures:** a bad rule locks every user out, so each flag carries a kill switch that forces it off without a deploy. A stale snapshot is bounded by the 10-second poll.
+**Trade-off:** eventual propagation is fast and cheap; waiting for every process to confirm a change costs more than any rollout saves.
+
+## 55. Central rate-limiter service
+**Scope:** enforce quotas per key across the fleet, return decisions and headers, survive its own outage.
+**Targets:** a decision in under 10 ms at p99; services keep serving if the limiter dies.
+**Numbers:** 500,000 decisions/s across 20,000 client connections. 1M keys at 200 B is 200 MB, so the whole quota set fits in memory.
+**API:** `POST /check {key, cost}` for exact checks; clients normally lease budget in bulk over gRPC.
+**Data:** `quotas(key, window, limit, remaining)` in a replicated in-memory store.
+```mermaid
+flowchart LR
+  Svc[Services] --> Stub[Leased budget stub] --> Core[(Quota core)]
+  Core --> Rep[Replicas]
+  Core --> Trim[Reconcile overspend]
+```
+**Deep dive:** an exact central check adds a network hop to every request, so clients lease a slice of quota and renew as it drains; the core stays the source of truth and trims overspend at reconciliation. See [ratelimit](#/ratelimit).
+**Failures:** a core outage leaves clients on their leased budgets until expiry; payments fail closed, reads fail open. A hot key that burns budget early is bounded per client.
+**Trade-off:** leased budgets admit short bursts past the global limit; exact checks are accurate and add latency to every call.
+
+## 56. Live sports scoreboard
+**Scope:** ingest match events, publish score and stats, handle corrections and replays.
+**Targets:** provider event to viewer in under 2 seconds; 5M concurrent viewers of one final.
+**Numbers:** 500 concurrent matches, 100 events per match. A full page push to 5M viewers is 10 GB, so clients receive sequence diffs of about 200 B instead.
+**API:** WebSocket `subscribe {matchId}`; `GET /matches/{id}?v=seq` for state at a version; the provider posts `POST /events` with its own event ids.
+**Data:** `match_events(match_id, seq, type, payload)`; latest state cached per match.
+```mermaid
+flowchart LR
+  Src[Match provider] --> Ing[Ingest and validate] --> Log[[Event log]] --> St[State builder] --> Pub[Pub sub]
+  Pub --> GW[Gateways] --> V[Viewers]
+  GW --> Rp[Resume from seq] --> Log
+```
+**Deep dive:** viewers subscribe to diffs: the state builder emits one delta per seq, so a goal costs 200 B, not a page rebuild. Clients resuming from a seq replay missed deltas from the log. See [realtime](#/realtime).
+**Failures:** a correction arrives after publication, so a new seq supersedes the state and clients re-render the affected rows. A provider outage holds the last state with a staleness badge rather than guessing.
+**Trade-off:** push is instant but reconnect storms demand gateways that resume from a sequence number instead of resubscribing everyone.
+
+## 57. Distributed cron
+**Scope:** run schedules across many servers exactly once per due time, with handover on failure.
+**Targets:** fire within 30 seconds of schedule; the loss of any node loses nothing.
+**Numbers:** 100,000 schedules, 10,000 fires per minute at peak, which is about 170 enqueue operations/s.
+**API:** `POST /schedules {cron, target}`; each fire enqueues one message carrying the schedule id and fire time.
+**Data:** `schedules(id, cron, next_fire, owner)` with a time-bucketed index on next_fire.
+```mermaid
+flowchart LR
+  API --> DB[(Schedules by next fire)]
+  LB[Leader per minute bucket] --> DB --> Q[[Fire queue]] --> W[Executors] --> St[(Run status)]
+  DB --> Bk[Backfill missed buckets] --> Q
+```
+**Deep dive:** bucket schedules by minute and elect one owner per bucket with a lease; fires deduplicate on schedule id plus fire time, so a leader that dies after firing but before recording still produces one run. See [scheduling](#/scheduling).
+**Failures:** a leader dies mid-bucket, so the lease expires and a standby re-fires the bucket; executors deduplicate by key. Clock drift between nodes moves fires by seconds, which most schedules accept.
+**Trade-off:** one scheduler is simple and exact; buckets buy survival and scale at the cost of handover logic.
+
+## 58. Autocomplete and typeahead
+**Scope:** suggest completions per prefix, rank by recent popularity, filter unsafe terms.
+**Targets:** p99 under 50 ms; a trending term appears within 15 minutes.
+**Numbers:** 40,000 suggest calls/s at peak. The index keeps the top 50 terms for each of 100M prefixes at about 300 B, which is 30 GB of memory across shards.
+**API:** `GET /suggest?q=&user=u` returning 5 suggestions under 1 KB.
+**Data:** `prefix_index(prefix, top_terms)` rebuilt from a rolling 7-day query log; a blocklist checked at serve time.
+```mermaid
+flowchart LR
+  Log[[Query logs]] --> Agg[Seven day window] --> B[Index builder] --> Idx[(Prefix shards)]
+  U[User] --> S[Suggest API] --> Idx
+  BL[(Blocklist)] --> S
+```
+**Deep dive:** sharding by prefix hash spreads the read load evenly, and capping at 50 terms per prefix bounds the index no matter how many queries arrive. Edge caches per prefix absorb repeat typing. See [caching](#/caching).
+**Failures:** a trend surfaces an unsafe term, so the blocklist applies at serve time within seconds, not at the next build. A shard failure serves partial suggestions rather than none.
+**Trade-off:** a streaming index is fresh but costs pipeline infrastructure; a nightly rebuild costs a day of staleness.
+
+## 59. Notification service
+**Scope:** one API for email, SMS and push with preferences, deduplication, quiet hours and retries.
+**Targets:** a one-time passcode delivers in under 10 seconds; marketing within an hour, never blocking the passcode.
+**Numbers:** 30M notifications/day with 15% passcodes; one campaign bursts 2M emails, so queues are per urgency class, not one line.
+**API:** `POST /notify {userId, template, channel, priority}` with an idempotency key; provider webhooks feed status back.
+**Data:** `notifications(id, user, channel, state, attempts)` and `preferences(user, channel, enabled, quiet_hours)`.
+```mermaid
+flowchart LR
+  App --> API[Notify API] --> Pref{Urgent?}
+  Pref --> Q1[[OTP queue]] --> P1[OTP senders] --> Prov[Providers]
+  Pref --> Q2[[Bulk queue]] --> P2[Bulk senders] --> Prov
+```
+**Deep dive:** urgency is a routing decision made before enqueueing, so a 2M-recipient campaign cannot delay a passcode. Preferences and deduplication run once at enqueue, not per provider retry. See [queueing](#/queueing).
+**Failures:** a provider outage shifts traffic to the backup and drains later. Three hard bounces suppress the address until the user reconfirms.
+**Trade-off:** per-class queues cost more infrastructure, but one shared queue makes a marketing blast the pager's problem.
+
+## 60. Ad-click aggregator
+**Scope:** count impressions and clicks per ad per minute, feed billing, archive raw events.
+**Targets:** dashboards fresh within 1 minute; billing exact to the event.
+**Numbers:** 3B events/day is about 35,000/s; at 500 B each that is 1.5 TB/day raw, while hourly aggregates are 0.1% of it.
+**API:** `POST /events {impressionId, type, ts}` accepted idempotently; `GET /stats?ad=&window=`.
+**Data:** raw events in object storage partitioned by hour; `clicks_hourly(ad_id, hour, count, spend_cents)` upserted by the aggregator.
+```mermaid
+flowchart LR
+  Ev[[Click events]] --> Ing[Idempotent ingest] --> Log[[Partitioned log]] --> Win[Windowed aggregator] --> Agg[(Hourly aggregates)]
+  Log --> Os[(Raw archive)] --> Reb[Nightly recompute] --> Agg
+  Agg --> Bill[Billing]
+```
+**Deep dive:** late and duplicate clicks are the norm, not the exception: ingest is idempotent by impression id, windows close after a 15-minute grace, and billing recomputes nightly from raw. See [pipelines](#/pipelines).
+**Failures:** a bot burst inflates counts, so per-ad anomaly checks gate billing before invoices post. A recompute rebuilds any hour from the raw archive.
+**Trade-off:** fast approximate counts serve dashboards; exact recomputation serves invoices, and both read one raw log.
+
+## 61. Multi-region secrets service
+**Scope:** store, rotate and deliver secrets to services in every region, with grants and audit.
+**Targets:** a fetch returns in under 50 ms in region; a change live everywhere within 60 seconds.
+**Numbers:** 5,000 secrets and 20,000 services making 500,000 fetches/s, served almost entirely from local sidecar caches. A per-service bundle stays under 1 MB.
+**API:** `GET /secrets/{name}` served by the local sidecar; `PUT /secrets/{name}` writes to the writer region only.
+**Data:** `secrets(name, version, ciphertext, kms_key)` and `grants(secret, service, env)`.
+```mermaid
+flowchart LR
+  W[Writer region] --> K[KMS envelope] --> L[(Versioned store)] --> Rep[Replication]
+  Rep --> R1[Region A replicas] --> S1[Sidecar caches] --> A1[Services]
+  Rep --> R2[Region B replicas] --> S2[Sidecar caches] --> A2[Services]
+```
+**Deep dive:** replication runs one way from the writer region and fetches are by version, so rotation is a publish, not a coordinated swap; revoked versions fail at fetch. See [secarch](#/secarch).
+**Failures:** a leaked secret is revoked by publishing a new version; services holding it in memory rotate at their cache TTL or next restart, and the audit log shows every reader of the old version. See [mesh](#/mesh).
+**Trade-off:** regional reads in under 50 ms mean accepting up to 60 seconds of cross-region staleness on rotation.

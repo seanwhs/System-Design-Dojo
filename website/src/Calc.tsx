@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { estimate, slo, queueWait, sharding, llmCost } from './logic'
+import { estimate, slo, queueWait, sharding, llmCost, cacheMath, fanout } from './logic'
 import { Link } from 'react-router-dom'
 import { Button, Card } from './ui'
-const tabs = ['Estimate', 'SLO budget', 'Queueing', 'Sharding', 'LLM cost'] as const
+const tabs = ['Estimate', 'SLO budget', 'Queueing', 'Sharding', 'LLM cost', 'Cache & stampede', 'Fan-out'] as const
 type Tab = typeof tabs[number]
 const Row = ({ label, value, set, step = 1 }: { label: string; value: number; set: (n: number) => void; step?: number }) =>
   <label className="block mb-2">{label}
@@ -15,12 +15,16 @@ export default function Calc() {
   const [q, setQ] = useState([500, 0.2, 8])
   const [sh, setSh] = useState([500000000, 800, 2000000, 730, 200, 3])
   const [ll, setLl] = useState([50000, 4000, 500, 3, 12, 60, 1.5])
+  const [cm, setCm] = useState([20000, 95, 3600, 200000, 10])
+  const [fo, setFo] = useState([1000000, 300, 500, 50000000, 200000])
   const tabBtn = (t: Tab) => <Button key={t} className={`mr-2 mb-2 ${t === tab ? 'bg-indigo-600 text-white' : ''}`} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}</Button>
   const est = estimate(e[0], e[1], e[2], e[3], e[4], e[5])
   const sl = slo(slo_[0], slo_[1])
   const qq = queueWait(q[0], Math.max(0.001, q[1]), Math.max(1, Math.round(q[2])))
   const sd = sharding(sh[0], sh[1], sh[2], sh[3], Math.max(0.01, sh[4]), sh[5])
   const lc = llmCost(ll[0], ll[1], ll[2], ll[3], ll[4], ll[5], ll[6])
+  const ca = cacheMath(cm[0], cm[1], cm[2], cm[3], Math.max(1, cm[4]))
+  const fa = fanout(fo[0], fo[1], fo[2], fo[3], fo[4])
   return <Card><h1 className="text-3xl font-bold mb-2">Estimation scratchpad</h1>
     <div className="mb-4">{tabs.map(tabBtn)}</div>
     {tab === 'Estimate' && <><p className="text-sm my-2">From daily traffic to peak load, storage and cache misses. See <Link className="underline" to="/foundations">foundations</Link> for the formulas.</p>
@@ -44,5 +48,13 @@ export default function Calc() {
       {['Requests per day', 'Input tokens per request', 'Output tokens per request', 'Input $ per 1M', 'Output $ per 1M', 'Cache hit (%)', 'Cached input $ per 1M'].map((label, i) =>
         <Row key={label} label={label} value={ll[i]} step={i >= 3 && i !== 5 ? 0.1 : 1} set={n => setLl(ll.map((x, j) => j === i ? n : x))} />)}
       <Out rows={[['Daily $', lc.daily], ['Monthly $', lc.monthly], ['$ per request', lc.perRequest]]} /></>}
+    {tab === 'Cache & stampede' && <><p className="text-sm my-2">Steady misses are affordable; the stampede when the whole key population misses at once is not. See <Link className="underline" to="/caching">caching</Link>.</p>
+      {['Reads per second', 'Hit ratio (%)', 'TTL (seconds)', 'Distinct keys', 'Concurrent misses per key (coalescing)'].map((label, i) =>
+        <Row key={label} label={label} value={cm[i]} set={n => setCm(cm.map((x, j) => j === i ? n : x))} />)}
+      <Out rows={[['Misses to origin/s', ca.missesPerSec], ['Steady refresh/s (keys ÷ TTL)', ca.refreshPerSec], ['Cold-start burst (requests/s)', ca.burst], ['Coalesced burst (requests/s)', ca.coalescedBurst]]} /></>}
+    {tab === 'Fan-out' && <><p className="text-sm my-2">Push every post to every timeline vs a hybrid that pulls celebrity posts at read time. See <Link className="underline" to="/data">data</Link>.</p>
+      {['Posts per day', 'Average followers', 'Celebrity posts per day', 'Celebrity followers', 'Readers per celebrity post'].map((label, i) =>
+        <Row key={label} label={label} value={fo[i]} set={n => setFo(fo.map((x, j) => j === i ? n : x))} />)}
+      <Out rows={[['Full push writes/day', fa.pushWrites], ['Celebrity push writes/day', fa.celebrityWrites], ['Hybrid writes/day', fa.hybridWrites], ['Hybrid celebrity reads/day', fa.hybridReads]]} /></>}
   </Card>
 }

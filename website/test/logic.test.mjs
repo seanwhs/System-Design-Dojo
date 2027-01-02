@@ -1,13 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert'
-import { waves, cost, problems, scenarios, missed, slo, queueWait, sharding, llmCost, budgetStep, budgetGrade, budgetFresh, BUDGET_TOTAL } from '../src/logic.ts'
+import { waves, waveNames, cost, problems, scenarios, missed, slo, queueWait, sharding, llmCost, cacheMath, fanout, budgetStep, budgetGrade, budgetFresh, BUDGET_TOTAL } from '../src/logic.ts'
+import { sequences, gradeOrder } from '../src/sequences.ts'
 // [server, cache, replica, queue, cdn] per wave
-const wins = [[1,1,0,0,0],[2,1,0,0,0],[4,1,1,0,0],[5,1,1,1,1],[7,1,2,1,1],[11,2,1,1,1],[15,2,1,1,1],[15,2,1,2,1],[5,0,5,1,1],[15,2,1,2,1],[14,2,1,2,1],[3,1,1,0,1],[5,0,5,1,1],[15,2,1,2,1]]
+const wins = [[1,1,0,0,0],[2,1,0,0,0],[4,1,1,0,0],[5,1,1,1,1],[7,1,2,1,1],[11,2,1,1,1],[15,2,1,1,1],[15,2,1,2,1],[5,0,5,1,1],[15,2,1,2,1],[14,2,1,2,1],[3,1,1,0,1],[5,0,5,1,1],[15,2,1,2,1],[5,1,1,1,1],[9,2,1,1,1],[4,1,1,0,0],[15,2,2,2,1]]
 test('every wave is winnable within budget', () => wins.forEach(([server,cache,replica,queue,cdn], i) => {
   const b = { server, cache, replica, queue, cdn }
   assert.deepEqual(problems(b, waves[i]), [])
   assert.ok(cost(b) <= waves[i][2], `wave ${i} over budget`)
 }))
+test('every wave has a name', () => assert.equal(waveNames.length, waves.length))
 test('an empty design fails', () => assert.ok(problems({server:0,cache:0,replica:0,queue:0,cdn:0}, waves[0]).length))
 test('wave 12 punishes keeping a dead cache', () => {
   const withCache = { server: 5, cache: 2, replica: 5, queue: 1, cdn: 1 }
@@ -92,4 +94,35 @@ test('error budget game: pause days never add features', () => {
   assert.equal(s.features, 0)
   assert.equal(s.spent, 0)
   assert.equal(s.risk, 0)
+})
+
+test('cache math: misses, expiry load and a coalesced stampede', () => {
+  const c = cacheMath(20000, 95, 3600, 200000, 10)
+  assert.ok(Math.abs(c.missesPerSec - 1000) < 1e-9)
+  assert.ok(Math.abs(c.refreshPerSec - 200000 / 3600) < 1e-9)
+  assert.equal(c.burst, 200000)
+  assert.equal(c.coalescedBurst, 20000)
+  assert.equal(cacheMath(10000, 0, 60, 100, 1).missesPerSec, 10000)
+})
+
+test('fan-out: the celebrity shift moves writes to reads', () => {
+  const f = fanout(1000000, 300, 500, 50000000, 200000)
+  assert.equal(f.pushWrites, 300000000)
+  assert.equal(f.celebrityWrites, 25000000000)
+  assert.equal(f.hybridWrites, 999500 * 300 + 500)
+  assert.equal(f.hybridReads, 500 * 200000)
+})
+
+test('sequences are well formed and gradeOrder finds the first mistake', () => {
+  assert.ok(sequences.length >= 14, `only ${sequences.length} sequences`)
+  sequences.forEach(s => {
+    assert.ok(s.steps.length >= 5 && s.steps.length <= 7, s.name)
+    assert.equal(new Set(s.steps).size, s.steps.length, s.name)
+    assert.ok(s.blurb.length > 15, s.name)
+  })
+  assert.equal(new Set(sequences.map(s => s.name)).size, sequences.length)
+  const g = gradeOrder(['a', 'c', 'b'], ['a', 'b', 'c'])
+  assert.equal(g.correctCount, 1)
+  assert.equal(g.firstWrong, 1)
+  assert.equal(gradeOrder(['a', 'b', 'c'], ['a', 'b', 'c']).correctCount, 3)
 })

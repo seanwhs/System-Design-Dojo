@@ -1,6 +1,7 @@
 export const parts = { server: { name: 'App server', cost: 100, max: 15 }, cache: { name: 'Cache tier', cost: 150, max: 2 }, replica: { name: 'Read replica', cost: 120, max: 5 }, queue: { name: 'Write queue', cost: 150, max: 2 }, cdn: { name: 'CDN', cost: 200, max: 1 } }
 export type Build = Record<keyof typeof parts, number>
-export const waves = [[800, 100, 300], [2500, 200, 600], [6000, 500, 1000], [12000, 900, 1500], [20000, 2000, 2000], [30000,2200,2300], [45000,2400,2600], [40000,4800,2600], [12000,1500,1700,1], [45000,3000,2800], [40000,4000,2400], [8000,600,800], [12500,2500,1600,1], [41000,5000,2500]]
+export const waves = [[800, 100, 300], [2500, 200, 600], [6000, 500, 1000], [12000, 900, 1500], [20000, 2000, 2000], [30000,2200,2300], [45000,2400,2600], [40000,4800,2600], [12000,1500,1700,1], [45000,3000,2800], [40000,4000,2400], [8000,600,800], [12500,2500,1600,1], [41000,5000,2500], [13000,900,2200], [25000,1200,2800], [6000,400,1200], [41000,5000,3200]]
+export const waveNames = ['Opening day', 'First press mention', 'Marketing email', 'Influencer post', 'Holiday sale', 'TV advert', 'Global launch', 'Ticket drop: heavy writes', 'Cache outage!', 'New Year midnight', 'Super Bowl ad', 'Quiet Monday', 'Black Friday: cache outage!', 'New Year finale', 'Server move day', 'Ticket drop encore', 'Quiet Sunday', 'Championship final']
 export const cost = (b: Build) => (Object.keys(parts) as (keyof Build)[]).reduce((sum, k) => sum + (b[k] ?? 0) * parts[k].cost, 0)
 // [used, capacity] per tier. A fourth wave value of 1 means the cache is down.
 export function loads(b: Build, [reads, writes, , cold]: number[]) {
@@ -34,7 +35,13 @@ export const scenarios = [
   { name: 'Chat service', p99: 150, cost: 4600, rpo: 5, rto: 5, ops: 8 },
   { name: 'IoT ingest', p99: 300, cost: 3000, rpo: 60, rto: 30, ops: 6 },
   { name: 'Search API', p99: 100, cost: 4600, rpo: 3600, rto: 240, ops: 7 },
-  { name: 'Nightly reports', p99: 380, cost: 1300, rpo: 3600, rto: 240, ops: 2 }]
+  { name: 'Nightly reports', p99: 380, cost: 1300, rpo: 3600, rto: 240, ops: 2 },
+  { name: 'Design partner demo', p99: 120, cost: 5500, rpo: 5, rto: 5, ops: 8 },
+  { name: 'Global news feed', p99: 200, cost: 4000, rpo: 60, rto: 30, ops: 6 },
+  { name: 'Weekly batch exports', p99: 500, cost: 1400, rpo: 3600, rto: 240, ops: 3 },
+  { name: 'Flash sale day', p99: 60, cost: 6000, rpo: 60, rto: 5, ops: 8 },
+  { name: 'Low-cost startup', p99: 450, cost: 1100, rpo: 3600, rto: 240, ops: 1 },
+  { name: 'Fintech audit trail', p99: 300, cost: 5500, rpo: 5, rto: 5, ops: 7 }]
 export const missed = (d: Design, s: typeof scenarios[number]) => (['p99', 'cost', 'rpo', 'rto', 'ops'] as const).filter(k => measure(d)[k] > s[k])
 
 export function estimate(daily: number, peak: number, bytes: number, writePct: number, days: number, hitPct: number) {
@@ -103,6 +110,31 @@ export function llmCost(reqsPerDay: number, inTok: number, outTok: number, inPri
   const hit = Math.min(100, Math.max(0, cacheHitPct)) / 100
   const daily = reqsPerDay * (inTok * ((1 - hit) * inPrice + hit * cachedInPrice) + outTok * outPrice) / 1e6
   return { daily, monthly: daily * 30, perRequest: reqsPerDay ? daily / reqsPerDay : 0 }
+}
+
+// ---- v3 calculators ----
+
+// Cache economics: steady misses, expiry load and the stampede when a cold cache meets full traffic.
+export function cacheMath(readsPerSec: number, hitPct: number, ttlSeconds: number, distinctKeys: number, coalesce = 1) {
+  const missesPerSec = readsPerSec * (1 - Math.min(100, Math.max(0, hitPct)) / 100)
+  const ttl = Math.max(1, ttlSeconds)
+  const refreshPerSec = distinctKeys / ttl
+  const burst = distinctKeys
+  const coalescedBurst = distinctKeys / Math.max(1, coalesce)
+  return {
+    missesPerSec,
+    refreshPerSec,
+    burst,
+    coalescedBurst }
+}
+
+// The celebrity problem: writes to push to every timeline, and what a hybrid pull design shifts to reads.
+export function fanout(postsPerDay: number, avgFollowers: number, celebrityPostsPerDay: number, celebrityFollowers: number, pullersPerCelebrityPost: number) {
+  const pushWrites = postsPerDay * avgFollowers
+  const celebrityWrites = celebrityPostsPerDay * celebrityFollowers
+  const hybridWrites = Math.max(0, postsPerDay - celebrityPostsPerDay) * avgFollowers + celebrityPostsPerDay
+  const hybridReads = celebrityPostsPerDay * pullersPerCelebrityPost
+  return { pushWrites, celebrityWrites, hybridWrites, hybridReads }
 }
 
 // ---- error budget game ----

@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import { execSync } from 'node:child_process'
 import { questions } from '../src/questions.ts'
-const order = 'home foundations networking scaling caching data storage partitioning replication consistency distributed consensus idempotency async queueing workflows pipelines realtime streaming geo architecture dataarch multitenancy secarch auth privacy gateway edge reliability observability security delivery cost capacity platform resilience migrations genai inference agents mcp search interview katas refarch casebook tutorials paths glossary'.split(' ')
+const order = 'home foundations networking scaling caching data storage txns partitioning replication consistency distributed consensus time idempotency async queueing ratelimit workflows cqrs scheduling streaming pipelines realtime crdts geo architecture dataarch multitenancy payments secarch auth authz privacy gateway apidesign edge reliability observability security delivery cost capacity platform mesh resilience chaos migrations genai inference vectors agents mcp search interview katas refarch casebook tutorials paths glossary'.split(' ')
 const book = order.map(f => fs.readFileSync(`public/content/${f}.md`, 'utf8').replace(/^<\/?div.*$/gm, '')).join('\n\n')
 const quiz = key => questions.map(([t, q, o, a, w], i) => `**${i + 1}. (${t}) ${q}**\n\n${o.map(x => `- ${x}`).join('\n')}\n${key ? `\nAnswer: ${o[a]}. ${w}\n` : ''}`).join('\n')
 const src = f => fs.readFileSync(`../src/${f}.md`, 'utf8')

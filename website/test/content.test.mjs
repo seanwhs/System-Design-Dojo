@@ -20,6 +20,7 @@ test('internal and download links resolve', () => files.forEach(f => {
   for (const [, path] of text.matchAll(/\]\((downloads\/[^)]+)\)/g)) assert.ok(fs.existsSync(`public/${path}`), path)
 }))
 test('quiz answers are valid', () => questions.forEach(q => assert.ok(q[2][q[3]] !== undefined, q[1])))
+test('quiz deck is sizeable', () => assert.ok(questions.length >= 500, `only ${questions.length} questions`))
 test('quiz options are distinct and complete', () => questions.forEach(q => { assert.equal(q[2].length, 3, q[1]); assert.equal(new Set(q[2]).size, 3, q[1]); assert.ok(q[4].length > 5, q[1]) }))
 test('quiz questions are unique', () => assert.equal(new Set(questions.map(q => q[1])).size, questions.length))
 test('quiz answer positions stay balanced', () => {
@@ -33,7 +34,7 @@ test('quiz topics all have at least four questions', () => {
   Object.entries(byTopic).forEach(([t, n]) => assert.ok(n >= 4, `${t}: ${n}`))
 })
 test('incident deck is well formed and sizeable', () => {
-  assert.ok(incidents.length >= 55, `only ${incidents.length} incidents`)
+  assert.ok(incidents.length >= 100, `only ${incidents.length} incidents`)
   incidents.forEach(([alert, choices, lesson]) => {
     assert.equal(choices.length, 3, alert)
     assert.equal(new Set(choices).size, 3, alert)
@@ -41,7 +42,7 @@ test('incident deck is well formed and sizeable', () => {
   })
 })
 test('duels are well formed and balanced', () => {
-  assert.ok(duels.length >= 30, `only ${duels.length} duels`)
+  assert.ok(duels.length >= 60, `only ${duels.length} duels`)
   duels.forEach(d => {
     assert.ok(['a', 'b'].includes(d.better))
     assert.ok(d.scenario.length > 15 && d.a.length > 3 && d.b.length > 3 && d.why.length > 15, d.scenario)
@@ -50,7 +51,7 @@ test('duels are well formed and balanced', () => {
   assert.ok(aWins >= duels.length * 0.3 && aWins <= duels.length * 0.7, `a wins ${aWins}/${duels.length}`)
 })
 test('investigations have exactly one correct choice per step', () => {
-  assert.ok(cases.length >= 5, `only ${cases.length} cases`)
+  assert.ok(cases.length >= 8, `only ${cases.length} cases`)
   cases.forEach(c => {
     assert.ok(c.steps.length >= 3, c.name)
     c.steps.forEach(s => {

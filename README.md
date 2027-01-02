@@ -9,25 +9,26 @@ npm run dev
 Production preview: `npm run build && npx vite preview`
 
 ## Features
-48 lessons with diagrams, deep-dive views and search, reference architectures, a 49-use-case library, a casebook of real incidents, 12 hands-on tutorials, a ~120-term glossary, role-based learning paths, 250+ quiz questions, flashcards, five calculators (estimate, SLO budget, queueing, sharding, LLM cost), seven game modes, belt progress saved in the browser, and downloadable guides.
+60 lessons with diagrams, deep-dive views and search, 28 reference architectures, a 61-use-case library, a casebook of 22 real incidents, 19 hands-on tutorials, a ~175-term glossary, role-based learning paths, 500+ quiz questions, flashcards, seven calculators (estimate, SLO budget, queueing, sharding, LLM cost, cache & stampede, fan-out), eight game modes, belt progress saved in the browser, and downloadable guides.
 
 ### The games
 | Mode | Skill |
 |---|---|
-| Trade-offs | Meet latency, cost, RPO/RTO and ops limits for nine scenarios |
-| Investigation | Multi-step incident triage across five cases |
-| On-call | 60 one-line incidents against the clock |
-| Traffic | Survive 14 load waves on a budget, including cache outages |
+| Trade-offs | Meet latency, cost, RPO/RTO and ops limits for 15 scenarios |
+| Investigation | Multi-step incident triage across nine cases |
+| On-call | 110 one-line incidents against the clock |
+| Traffic | Survive 18 load waves on a budget, including cache outages |
 | Sprint | Timed estimation drills |
 | Error budget | Ship features for 30 days without exhausting 43 minutes |
 | Design duel | Pick the better design and learn the deciding trade-off |
+| Sequence | Order the steps of migrations, rollouts and incident response |
 
 ### Belt system
-One point per completed lesson; three for scoring 2,500 in Traffic; three for 8/10 in Sprint. White (0), Yellow (6), Orange (12), Green (20), Blue (28), Brown (36), Black (44).
+One point per completed lesson; three for scoring 2,500 in Traffic; three for 8/10 in Sprint. White (0), Yellow (8), Orange (18), Green (28), Blue (38), Brown (48), Black (58).
 
 ## Layout
 - `website/public/content/`: lessons (Markdown)
-- `website/src/`: React app, quiz data, game data (`incidents.ts`, `duels.ts`, `investigations.ts`) and pure game logic (`logic.ts`, kept JSX-free so tests can import it)
+- `website/src/`: React app, quiz data, game data (`incidents.ts`, `duels.ts`, `investigations.ts`, `sequences.ts`) and pure game logic (`logic.ts`, kept JSX-free so tests can import it)
 - `website/public/downloads/`: generated documents and checksums
 - `src/`: workbook and guide sources
 - `website/test/`: content, drift and logic tests

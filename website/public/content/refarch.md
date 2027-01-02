@@ -190,3 +190,58 @@ flowchart LR
   Ev[[User events]] --> UEm[User embedding] --> ANN
 ```
 **Key decisions:** embeddings are versioned with the model that produced them; hybrid search blends vectors with business filters; a labelled recall set gates index changes. **Watch:** recall at k, index build time, p99 at catalogue size. **Do not use when** a sorted column already ranks well.
+
+## Notification fan-out service
+```mermaid
+flowchart LR
+  Ev[[Events]] --> D[Dedupe and preference check] --> R{Priority}
+  R --> Q1[[OTP queue]] --> S1[OTP senders] --> Pr[Providers]
+  R --> Q2[[Bulk queue]] --> S2[Bulk senders] --> Pr
+```
+**Key decisions:** passcodes and bulk mail never share a queue, so a 2M-recipient campaign cannot delay a 10-second passcode; deduplication and preferences run once at enqueue, not per provider retry. **Watch:** queue age per class, bounce rate, provider latency. **Do not use** when a provider's own batching already covers a few hundred messages a day.
+
+## Seat-booking inventory system
+```mermaid
+flowchart LR
+  Q[Waiting room] --> A[Admission control] --> API --> DB[(Seat rows by event)]
+  API --> HC[(Seat map cache)]
+  API --> P[Payment provider]
+```
+**Key decisions:** one conditional row update per seat, so 80,000 seats still admit 2,000 bookings/s because rows never collide; holds expire after 10 minutes and the cached map only renders while the row decides. **Watch:** hold expiry rate, payments landing after expiry, admission queue depth. **Do not use** when seats are general admission and a counter with a decrement covers it.
+
+## Distributed scheduler platform
+```mermaid
+flowchart LR
+  UI[Submit API] --> DB[(Jobs and runs)]
+  LB[Leader per minute bucket] --> DB
+  LB --> Q[[Fire queue]] --> W[Workers] --> HB[Heartbeats] --> DB
+```
+**Key decisions:** one-minute buckets each leased to one leader; a unique index on job and due time makes double fires impossible; workers heartbeat or lose the run to another worker. **Watch:** lease handover time, runs started late, heartbeat gaps. **Do not use** when one server's crontab already covers the fleet.
+
+## Personalised recommendation service
+```mermaid
+flowchart LR
+  Ev[[User events]] --> Emb[Embedding updates] --> VI[(Vector index)]
+  Req[Request] --> F[Candidate filters] --> ANN[Nearest neighbours] --> VI
+  ANN --> RR[Reranker] --> API
+```
+**Key decisions:** retrieve about 500 candidates from the index and rerank to the top 20 within an 80 ms budget; embeddings carry the model version, and cold users fall back to popularity. **Watch:** recall at k on a labelled set, rerank p99, index build lag. **Do not use** when a trending list satisfies most sessions.
+
+## API deprecation dual-run
+```mermaid
+flowchart LR
+  C1[Old clients] --> GW[Gateway] --> V1[v1 service]
+  C2[New clients] --> GW --> V2[v2 service]
+  V1 --> D[Diff and usage job] --> M[(Divergence dashboard)]
+  V2 --> D
+```
+**Key decisions:** both versions share one core so fixes land once; shadow-diff responses for 30 days before freezing v1, and the gateway reports v1 usage per client so the decommission date is real. **Watch:** per-client v1 share, response divergence, latency difference between versions. **Do not use** when fewer than five callers remain and a spreadsheet already tracks them.
+
+## Collaborative editor sync backend
+```mermaid
+flowchart LR
+  C[Clients] <--> G[WebSocket gateway] --> S[Session sequencer] --> L[(Op log)]
+  L --> P[Snapshotter] --> Snap[(Snapshots)]
+  L --> M[Presence broadcast] --> C
+```
+**Key decisions:** one sequencer per document keeps a total order; snapshots every 500 ops bound reconnect replay to milliseconds, and CRDT merge makes concurrent edits deterministic. **Watch:** op log growth per document, reconnect rate, merge latency. **Do not use** when documents have one editor at a time.

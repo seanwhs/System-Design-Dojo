@@ -230,3 +230,62 @@ def leader_loop():
 4. Agree in advance who can override the freeze and what evidence they need.
 
 **Check yourself:** who may override the freeze, and how is that logged?
+
+## 16. Add a cache with stampede protection
+A product page reads the same 20 rows 5,000 times a second and the database sits at 80% CPU.
+```python
+def get(key):
+    val = cache.get(key)
+    if val is not None:
+        return val
+    if store.lock("rebuild:" + key, ttl=10):
+        val = build(key)
+        cache.set(key, val, ttl=300 + jitter(60))
+    return stale(key) or read_after(2)
+```
+1. Measure first: 20 keys take 70% of reads, so cache-aside on those beats a bigger database.
+2. Set a TTL of 300 seconds plus 0 to 60 seconds of jitter, so keys never expire together.
+3. The per-key lock admits one rebuilder; losers serve the stale copy or wait, then read fresh.
+4. Cache empty results for absent keys for 60 seconds, so a repeated miss does not reach the database each time.
+5. Track hit ratio and rebuild wait, and flush the cache at peak in staging once before trusting it.
+**Expected result:** database CPU falls from 80% to about 30%, and one flush produces one rebuild per key, not thousands.
+**Check yourself:** what protects the database if the lock store itself fails?
+
+## 17. Add a transactional outbox
+An order service writes to its database and publishes to a broker; the publish fails silently twice a week.
+```sql
+CREATE TABLE outbox (
+  id UUID, aggregate_id UUID, type TEXT, payload JSONB,
+  created_at TIMESTAMPTZ, published_at TIMESTAMPTZ NULL
+);
+```
+1. Write the business row and the outbox row in the same transaction, never two transactions.
+2. A relay polls unpublished rows in aggregate order, publishes, then marks published_at.
+3. Publish before marking sent: a crash repeats, and consumers dedup by event id (tutorial 9).
+4. Index published_at and cap each batch at 500 rows so the relay never falls minutes behind.
+5. Carry the event version in the payload, so consumers can upcast or skip old shapes.
+6. Alert when the oldest unpublished row passes 60 seconds.
+**Expected result:** every database commit implies exactly one event, and the silent-drop failure mode disappears.
+**Check yourself:** why not simply publish after the business transaction commits?
+
+## 18. Run a canary with one-step rollback
+A checkout service ships twice a week; the last bad release took 40 minutes to revert by hand.
+1. Deploy the new version beside the old one and route 1% of traffic to it.
+2. Compare canary against baseline on steady-state signals: checkout success rate, p99 and error rate.
+3. Promote only if the canary matches baseline within 0.5% for 15 minutes.
+4. Automate the breach rule: success down 1% or p99 up 20% for 5 minutes flips back without a human.
+5. Keep the old version warm for one full release cycle, so rollback stays one router change.
+6. Send the decision, the metrics behind it and the promotion or rollback to the team channel.
+**Expected result:** a bad release touches 1% of traffic for 5 minutes instead of everyone for 40.
+**Check yourself:** what makes the canary's traffic representative rather than lucky?
+
+## 19. Rate-limit an API fairly per tenant
+One tenant's batch job consumes 40% of an API's capacity and the other 400 tenants see their p99 double.
+1. Give each tenant a token bucket per endpoint class: 100 requests/s sustained, burst 200.
+2. Run the check atomically in the shared store and return remaining and retry-after headers.
+3. Return 429 with the tenant's own numbers, never a generic message.
+4. Reserve 20% headroom: capacity divided by tenants is a floor, not the limit.
+5. Log rejections per tenant and show the top offender on a dashboard the tenant can see.
+6. Let paid tiers buy higher limits, but keep a hard ceiling per tenant so nobody starves the fleet.
+**Expected result:** one tenant caps at 100/s and the others stop seeing its traffic in their p99.
+**Check yourself:** which routes fail open when the limiter store is down, and which fail closed?

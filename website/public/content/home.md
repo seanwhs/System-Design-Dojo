@@ -20,10 +20,11 @@ flowchart LR
 > Switch to **Deep dive** in the sidebar for extra analysis.
 
 ## What changed in this edition
-- 17 new lessons: consistency models, replication, partitioning, consensus, queues, auth, gateways, workflows, migrations, multi-tenancy, geospatial, stream processing, capacity, platforms, edge, privacy and search.
-- The [use case library](#/katas) grew to 49 katas, the [casebook](#/casebook) adds fresh incidents, and the [glossary](#/glossary) now holds about 120 terms.
-- Two new games: [Error budget](#/game) (ship features without exhausting 43 minutes) and [Design duel](#/game) (pick the better design and learn why).
-- Five calculators in one place: estimate, SLO budget, queueing waits, sharding plans and LLM cost.
+- Twelve new lessons: transactions and isolation, time and clocks, event sourcing and CQRS, rate limiting, API design, authorization at scale, payments and ledgers, chaos engineering, service meshes, schedulers and batch, CRDTs and collaboration, and vector search.
+- The [use case library](#/katas) grew to 61 katas, the [reference architectures](#/refarch) to 28, and the [casebook](#/casebook) to 22 sourced real incidents.
+- A new game: [Sequence](#/game) — order the steps of migrations, rollouts, incident response and secret rotation before the clock runs out of trust.
+- Two new calculators: cache and stampede math, and the celebrity fan-out problem. Seven calculators in one place now.
+- The [quiz](#/quiz) holds 500+ explained questions across 48 topics, and the on-call deck doubled to 110 incidents.
 
 ## About the Author
 Sean Wong is an Enterprise Architect, AI-Native Full-Stack Developer, and ACTA-certified Technical Trainer based in Singapore. He works at the intersection of agentic AI engineering and cybersecurity operations, designing secure, AI-augmented systems for high-stakes environments. Through training in Singapore and regulated industries, he helps engineers and technical leaders move from experimental AI pilots to resilient production systems.

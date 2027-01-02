@@ -156,3 +156,21 @@ Short summaries for discussion. Read the operator’s own report before relying 
 **Lesson:** Deletion changes need a dry run and a tested one-step rollback.
 **Discuss:** Which automated change could remove your service from the internet?
 **Source:** [Cloudflare postmortem](https://blog.cloudflare.com/cloudflare-outage-february-20-2026)
+
+## AWS Kinesis, November 2020
+**What happened:** A capacity increase pushed the us-east-1 front-end fleet past an operating-system thread limit. Automated recovery restarted servers into the same broken state, and every AWS service built on Kinesis, including CloudWatch and Cognito, degraded with it.
+**Lesson:** A shared dependency needs its own headroom, and automated recovery must not repeat the action that broke the fleet.
+**Discuss:** What does your system do if its metrics and logs pipeline is the thing that is down?
+**Source:** [AWS post-event summary](https://aws.amazon.com/message/11201)
+
+## Azure West US 2, May 2026
+**What happened:** Lightning caused voltage swings that locked out cooling systems across datacentres in two availability zones, and rising heat forced infrastructure offline. The region ran impaired for over 22 hours, the longest major cloud incident of the year.
+**Lesson:** Two availability zones sharing one weather event and one utility feed are one zone wearing two names.
+**Discuss:** Do your availability zones really fail independently, or do they share power, cooling or network paths?
+**Source:** [Azure post-incident review GHRP-84G](https://azure.status.microsoft/en-us/status/history/?trackingid=GHRP-84G)
+
+## Cloudflare 1.1.1.1, January 2026
+**What happened:** A memory optimisation in the DNS cache reordered CNAME records in answers, breaking resolution for clients that assumed the documented order. A change that saved memory broke a correctness assumption held by code Cloudflare did not control.
+**Lesson:** Any externally visible order, format or timing is an interface; changing it is a breaking change.
+**Discuss:** Which of your undocumented behaviours has another team quietly started to depend on?
+**Source:** [Cloudflare postmortem](https://blog.cloudflare.com/cname-a-record-order-dns-standards)

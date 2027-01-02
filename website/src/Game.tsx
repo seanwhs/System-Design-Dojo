@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { parts, waves, cost, loads, problems, type Build } from './logic'
+import { parts, waves, waveNames, cost, loads, problems, type Build } from './logic'
 import { Button, Card } from './ui'
 const empty: Build = { server: 0, cache: 0, replica: 0, queue: 0, cdn: 0 }
-const names = ['Opening day', 'First press mention', 'Marketing email', 'Influencer post', 'Holiday sale', 'TV advert', 'Global launch', 'Ticket drop: heavy writes', 'Cache outage!', 'New Year midnight', 'Super Bowl ad', 'Quiet Monday', 'Black Friday: cache outage!', 'New Year finale']
+const names = waveNames
 const help = { server: 'Handles 2,000 requests/s', cache: 'Cuts database reads by 80%, then 95%', replica: 'Adds 1,500 reads/s', queue: 'Buffers 2,500 writes/s each', cdn: 'Serves 40% of reads at the edge' }
 const best = () => { try { return Number(localStorage.getItem('traffic-best')) || 0 } catch { return 0 } }
 const fresh = { wave: 0, lives: 3, score: 0, msg: 'Buy components, watch the meters, then release the traffic.' }

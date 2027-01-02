@@ -119,6 +119,55 @@
 | **Webhook** | An HTTP call that pushes an event to another system |
 | **Write amplification** | One logical write causing many physical writes |
 | **Zero-downtime migration** | A schema change done in expand, backfill and contract steps |
+| **ABAC** | Access decided by attributes of user, resource and context, not a fixed role |
+| **Causal consistency** | Everyone sees related changes in the order that caused them |
+| **Chargeback** | A cardholder disputing a transaction through their bank |
+| **Deprecation window** | The agreed time an old API version keeps working before removal |
+| **Distributed cron** | Schedules run by many servers, exactly once per due time |
+| **Double-entry ledger** | Every transaction recorded as matching debits and credits that sum to zero |
+| **Error budget** | The failures you may still spend before breaching the SLO |
+| **Event store** | A database whose records are immutable events, append-only |
+| **Eventual consistency** | Replicas agree later, not at write time |
+| **Fault injection** | Deliberately breaking a dependency to test the response |
+| **Game day** | A rehearsed failure drill with the whole team watching |
+| **HNSW** | A graph-based vector index that trades a little recall for a lot of speed |
+| **Hot key** | One key taking disproportionate traffic and heating one shard |
+| **Hybrid logical clock** | Timestamps that combine wall time with a counter so events order correctly |
+| **Isolation level** | How strictly a database hides other transactions' uncommitted work |
+| **Last-write-wins** | Resolving conflicting edits by keeping whichever has the newer timestamp |
+| **Lamport clock** | A counter that orders events across machines by causality, not wall time |
+| **Leader election** | Choosing one node to coordinate while the others stand by |
+| **Lease** | A time-limited grant that expires, so a crashed holder cannot block others |
+| **Leaky bucket** | Requests leave a bucket at a fixed rate; overflow is rejected |
+| **Linearizability** | Every operation appears to happen instantly at one point between start and finish |
+| **Monotonic clock** | A clock that only moves forward, right for measuring elapsed time |
+| **MVCC** | Multiple versions of a row kept so readers never block writers |
+| **Operational transformation** | Merging concurrent edits by transforming each against the others |
+| **Outlier ejection** | Removing a misbehaving backend from the pool until it recovers |
+| **Payout** | Money your platform sends out, such as seller remittances |
+| **Phantom read** | A repeat query returning new rows another transaction inserted |
+| **Pessimistic locking** | Taking the lock before editing, so conflicts wait instead of failing |
+| **Policy as code** | Access rules stored and tested like software, not edited in a console |
+| **Projection** | A read model built by folding events into a queryable shape |
+| **Quota** | The total allowance a client may consume in a period, separate from burst rate |
+| **RBAC** | Permissions grouped into roles, and people assigned roles |
+| **Recall** | The share of relevant items your search actually returns |
+| **Request coalescing** | Collapsing identical concurrent requests into one upstream call |
+| **Reranker** | A slower, sharper model that reorders the top search candidates |
+| **Semantic cache** | Serving a stored answer when a new question is similar enough |
+| **Serializable** | The strictest isolation: concurrent transactions run as if queued one by one |
+| **Settlement** | The final movement of money between banks after authorisation |
+| **Skewed partition** | One partition holding far more data or traffic than its peers |
+| **Sliding window counter** | A rate limit over a rolling window, not fixed calendar buckets |
+| **Snapshot isolation** | Each transaction reads one consistent snapshot taken at its start |
+| **Steady state** | The measurable signals that say your system is healthy right now |
+| **Thundering herd** | Many clients hammering at once when a shared resource recovers |
+| **Tombstone** | A delete marker that spreads so the deletion outlives the data |
+| **Upcasting** | Rewriting old event versions to the current schema when reading |
+| **Vector clock** | Per-node counters that detect whether two edits are concurrent |
+| **Work stealing** | Idle workers taking queued tasks from busier peers |
+| **Write skew** | Two transactions write disjoint rows and together break a rule neither violates alone |
+| **Write-ahead log** | Append changes to a log before applying them, so crashes replay safely |
 
 ## AI and GenAI terms
 

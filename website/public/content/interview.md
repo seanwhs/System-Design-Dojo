@@ -81,5 +81,55 @@ Scope, numbers, design, failures, trade-offs. Below 7, redo the same problem tom
 | 3 | Failure | [Reliability](#/reliability), [Async](#/async), [Queueing](#/queueing), [Geo](#/geo), plus the [on-call game](#/game) | you write a failure table with alerts for your last design |
 | 4 | Full runs | two timed runs from [Interview](#/interview), daily [Quiz](#/quiz), review the [Casebook](#/casebook) | you score 7 or more on all five axes |
 
+## Grading rubric
+| Dimension | 0 looks like | 1 looks like | 2 looks like |
+|---|---|---|---|
+| Scope | Starts drawing immediately, asks nothing | Names the users and one core action | Lists what is in and out of scope with a reason for each |
+| Numbers | Guesses wildly or skips sizing | Orders of magnitude are roughly right | Sizes peak load, storage and one latency target from stated assumptions |
+| Design | One box for everything | Reasonable stores, no rationale | Names stores, keys and access patterns, and justifies each choice |
+| Failures | None mentioned | Names two crashes | Walks the top risks end to end and gives the alert for each |
+| Trade-offs | Picks a favourite and defends it forever | Names one alternative | Says what each choice buys and costs, and what evidence would change the decision |
+
+## More follow-up questions
+### Transactions & isolation
+| Question | What good sounds like |
+|---|---|
+| A report and a payment both post at 09:00 and the balance is wrong. What happened? | Snapshot isolation allowed write skew; serialise or lock the account |
+| Two regions deduct the same balance at once. What stops it? | One writer region, or serialisable transactions with an idempotency key |
+| Which isolation level for a checkout, and why? | Repeatable read plus an explicit lock on the stock row, not the default |
+
+### Payments & ledgers
+| Question | What good sounds like |
+|---|---|
+| A provider timeout leaves a charge unknown. Next move? | Query by idempotency key before any retry, and never guess the outcome |
+| Balances drift from the provider by 12 dollars. Now what? | Daily reconciliation finds and posts the difference, not a manual edit |
+| Why append-only entries instead of updating balances? | Auditable history and crash safety; balances become a projection |
+
+### Vector search
+| Question | What good sounds like |
+|---|---|
+| Recall dropped after an index rebuild. Where do you look? | The labelled recall set first, then embedding version drift |
+| 40M vectors and p99 is 400 ms. Options? | Quantise or compress, then a two-stage retrieve and rerank |
+| Why rerank when the index already returns neighbours? | ANN optimises speed, not relevance; a cross-encoder fixes the order |
+
+### Chaos & resilience
+| Question | What good sounds like |
+|---|---|
+| A drill killed the database and nothing alerted. What does that say? | The steady-state metrics were wrong, so fix the definition before the next drill |
+| Half-open probes pass but customers still see errors. Why? | The breaker probes the wrong dependency or the wrong region |
+| Where is the line between a drill and an outage? | Blast radius you can contain in one step with one rollback |
+
+## Signal over noise
+| Phrase | Signal |
+|---|---|
+| "It depends", with nothing after | No framework for deciding; probe for the factors |
+| "We would use Kafka", said early | Tool first, problem second; ask what the queue buys |
+| "We will just add a cache" | The real bottleneck is unmeasured; ask what they would measure first |
+| "The database can handle it" | An unexamined assumption; ask for the number |
+| "We use microservices" | Resume-driven design; ask for the seams and the team count |
+| "Eventually consistent everywhere" | Uniformity instead of per-flow thinking |
+| "We have 99.99% uptime" | A hope, not a measurement; ask what produced it and what it excluded |
+| "I would ask the team" | A collaboration instinct; good, then ask what they would decide alone |
+
 ## Dojo card
 **Remember:** clarify before drawing. **Trade-off:** depth in one area costs breadth, so pick the riskiest.
